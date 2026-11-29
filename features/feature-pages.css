@@ -48,7 +48,7 @@ header.site .brand img { height: 30px; display: block; }
 header.site .brand { flex-shrink: 0; }
 header.site .actions { display: flex; align-items: center; gap: 1.75rem; }
 header.site .actions a.link { font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: color 200ms; }
-header.site .actions a.link:hover { color: var(--clay-deep); }
+header.site .actions a.link:hover, header.site .actions a.link[aria-current="page"] { color: var(--clay-deep); }
 @media (max-width: 720px) { header.site .actions a.link { display: none; } }
 @media (max-width: 400px) {
   :root { --pad-x: 1rem; }
@@ -208,3 +208,87 @@ footer.site .foot-links { margin-top: 0.6rem; }
   #sol-agent-root [title="Click to talk to Sol"] svg { width: 156px !important; height: 156px !important; display: block; overflow: visible; }
   #sol-agent-root button { height: 32px; padding: 0 12px; font-size: 13px; }
 }
+
+/* ---------- Pricing and FAQ pages ---------- */
+.band { padding: clamp(64px, 8vw, 120px) var(--pad-x); }
+.band-inner { max-width: 1240px; margin: 0 auto; }
+.band h2 { margin: 0 0 0.5em; font-family: var(--font-display); font-weight: 600; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+.band h2 em, .cta-band h2 em { font-style: italic; font-weight: 400; }
+.lede { max-width: 60ch; margin: 0 0 clamp(32px, 4vw, 52px); font-size: clamp(17px, 1.25vw, 20px); line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+.lede.flush { margin-bottom: 0; }
+.ink-band { background: var(--ink); color: var(--cream); }
+.ink-band .lede { color: rgba(251, 246, 238, 0.72); }
+.sand-band { background: var(--sand); border-top: 1px solid var(--sand-line); border-bottom: 1px solid var(--sand-line); }
+.soft-band { background: var(--cream-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+/* Plans: four columns on ink, ruled, figures in cream (DESIGN.md "Plans"). */
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(251, 246, 238, 0.35); border-bottom: 1px solid rgba(251, 246, 238, 0.35); }
+.plan { padding: 30px 26px 30px 0; }
+.plan + .plan { padding-left: 26px; border-left: 1px solid rgba(251, 246, 238, 0.16); }
+.plan h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 26px; }
+.plan .fit { margin: 4px 0 22px; color: rgba(251, 246, 238, 0.72); font-size: 15px; }
+.plan .price { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 3.6vw, 52px); line-height: 1; letter-spacing: -0.02em; color: var(--cream); }
+.plan .price small { font-family: var(--font-body); font-weight: 400; font-size: 15px; letter-spacing: 0; color: rgba(251, 246, 238, 0.72); }
+.plan dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 22px 0 0; font-size: 15px; }
+.plan dt { color: rgba(251, 246, 238, 0.72); }
+.plan dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan.custom .price { font-size: clamp(30px, 2.6vw, 38px); }
+.plans-note { margin: 22px 0 0; color: rgba(251, 246, 238, 0.72); font-size: 15px; }
+@media (max-width: 900px) {
+  .plans { grid-template-columns: 1fr 1fr; }
+  .plan, .plan + .plan { padding: 24px 16px 24px 0; border-left: 0; }
+  .plan:nth-child(even) { padding-left: 16px; border-left: 1px solid rgba(251, 246, 238, 0.16); }
+  .plan:nth-child(n+3) { border-top: 1px solid rgba(251, 246, 238, 0.16); }
+}
+@media (max-width: 480px) {
+  .plans { grid-template-columns: 1fr; }
+  .plan:nth-child(even) { padding-left: 0; border-left: 0; }
+  .plan + .plan { border-top: 1px solid rgba(251, 246, 238, 0.16); }
+}
+
+/* Included list and terms, on cream. */
+.included { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 5vw, 80px); }
+.included h2, .included h3 { margin: 0 0 14px; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; }
+.included ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+.included li { break-inside: avoid; padding: 7px 0 7px 22px; position: relative; line-height: 1.45; }
+.included li::before { content: ""; position: absolute; left: 0; top: 0.95em; width: 10px; height: 2px; background: var(--sun); }
+.terms p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; }
+.terms strong { color: var(--ink); }
+@media (max-width: 900px) { .included { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .included ul { columns: 1; } }
+
+/* Comparison table: ruled, no boxes. */
+.compare-wrap { overflow-x: auto; }
+.compare { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 560px; }
+.compare th, .compare td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare thead th { font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+.compare tbody th { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
+.compare td { font-variant-numeric: tabular-nums; }
+/* On phones the stacked plans above already carry these numbers; skip the wide table. */
+@media (max-width: 720px) { .compare-band { display: none; } }
+
+/* FAQ disclosure rows (DESIGN.md "FAQ"). */
+.faq-layout { display: grid; grid-template-columns: 0.8fr 1.6fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+.faq-layout + .faq-layout { margin-top: clamp(48px, 6vw, 80px); }
+.faq-layout h2 { font-size: clamp(28px, 3vw, 40px); }
+.faq-list { border-top: 1px solid var(--ink); }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.sand-band .faq-list details { border-bottom-color: var(--sand-line); }
+.faq-list summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 0; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.25; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: ""; flex: none; width: 12px; height: 12px; border-right: 2px solid var(--clay); border-bottom: 2px solid var(--clay); transform: rotate(45deg) translate(-3px, -3px); transition: transform 240ms var(--ease); }
+.faq-list details[open] summary::after { transform: rotate(-135deg) translate(-3px, -3px); }
+.faq-list summary:hover { color: var(--clay-deep); }
+.faq-list .answer { padding: 0 0 24px; max-width: 68ch; color: #3d3631; line-height: 1.6; }
+.faq-list .answer p { margin: 0 0 10px; }
+@media (max-width: 900px) { .faq-layout { grid-template-columns: 1fr; gap: 20px; } }
+@media (prefers-reduced-motion: reduce) { .faq-list summary::after { transition: none; } html { scroll-behavior: auto; } }
+
+/* Page hero for Pricing and FAQ: left-aligned, no figure. */
+.phero { padding: clamp(56px, 7vw, 104px) var(--pad-x) clamp(40px, 5vw, 64px); }
+.phero .inner { max-width: 1240px; margin: 0 auto; }
+.phero h1 { margin: 0; max-width: 16ch; font-family: var(--font-display); font-weight: 600; font-size: clamp(40px, 6vw, 80px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+.phero h1 em { font-style: italic; font-weight: 400; }
+.phero .sub { max-width: 58ch; margin: 22px 0 0; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.6; color: var(--fg); }
+.phero .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2rem; }
+@media (max-width: 720px) { .phero { padding-top: 2.5rem; } }
