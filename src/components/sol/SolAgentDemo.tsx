@@ -5,15 +5,15 @@ import { RoomAudioRenderer, StartAudio, LiveKitRoom, useVoiceAssistant, useAgent
 import { AgentAudioVisualizerRadial } from '@/components/agents-ui/agent-audio-visualizer-radial';
 
 export const MOOD_COLORS: Record<string, string> = {
-  empathetic: '#36CFC9', // Soft cyan/teal for clinical care and reassuring empathy
+  empathetic: '#F6C877', // Soft sun tint for reassurance
   calm: '#F2A93B',       // Sol's signature warm amber
-  happy: '#FFC53D',      // Joyful gold for confirmed booking
-  hopeful: '#52C41A',    // Reassuring green
-  curious: '#9254DE',    // Inquisitive purple for intake questions
-  surprised: '#B37FEB',  // Soft lavender
-  anxious: '#D46B08',    // Amber-orange
-  sad: '#2F54EB',        // Gentle deep blue
-  excited: '#FF7A45',    // Energetic coral
+  happy: '#2E7D5B',      // Sage: booked or confirmed (Earned Green rule)
+  hopeful: '#E3962A',    // Deep sun
+  curious: '#C75B39',    // Clay for questions
+  surprised: '#F6C877',  // Soft sun tint
+  anxious: '#A94A2C',    // Deep clay
+  sad: '#96660F',        // Muted gold
+  excited: '#E3962A',    // Deep sun
 };
 
 export function Demo() {
@@ -69,7 +69,7 @@ function LiveSession({ onEnd }: { onEnd: () => void }) {
         <p className="text-sm font-semibold">Could not connect to Sol Reception. Please check your connection.</p>
         <button
           onClick={onEnd}
-          className="px-4 py-2 bg-[#F2A93B] text-[#171311] font-semibold text-xs rounded-lg hover:bg-[#ffc069] transition-colors"
+          className="px-4 py-2 bg-[#F2A93B] text-[#171311] font-semibold text-xs rounded-lg hover:bg-[#E3962A] transition-colors"
         >
           Try Again
         </button>
@@ -110,7 +110,7 @@ function LiveSession({ onEnd }: { onEnd: () => void }) {
           onClick={onEnd}
           className="inline-flex items-center gap-2 bg-[#F2A93B]/10 text-[#F2A93B] border border-[#F2A93B]/40 hover:bg-[#F2A93B]/20 font-semibold px-5 py-2.5 rounded-full transition-colors text-sm shadow-md"
         >
-          <span aria-hidden="true">✕</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
           End Call
         </button>
       </div>
@@ -140,10 +140,9 @@ export default function DemoWrapper() {
           </div>
           <button
             onClick={() => setActive(true)}
-            className="inline-flex items-center gap-2 bg-[#F2A93B] text-[#171311] font-semibold text-base px-6 py-3 rounded-full hover:bg-[#ffc069] transition-all shadow-lg shadow-[#F2A93B]/20 hover:shadow-[#F2A93B]/40 transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 bg-[#F2A93B] text-[#171311] font-semibold text-base px-6 py-3 rounded-full hover:bg-[#E3962A] transition-all shadow-lg shadow-[#F2A93B]/20 hover:shadow-[#F2A93B]/40 transform hover:-translate-y-0.5"
           >
-            <span aria-hidden="true">🎙️</span>
-            Talk to Sol Reception
+            Talk to Sol now
           </button>
         </div>
       )}

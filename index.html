@@ -3,802 +3,679 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sol — Bilingual AI Receptionist for Clinics & Home Services</title>
+  <title>Sol Reception: Bilingual AI Receptionist for Clinics and Home Services</title>
+  <meta name="description" content="Sol answers every call in English and Spanish, 24/7. It books appointments into your calendar, routes urgent calls to a person, and texts your team. Hear it answer your kind of business.">
   <link rel="icon" href="sol-favicon.svg">
+  <link rel="preload" href="fonts/Fraunces-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <style>
-    /* ---------- Design Tokens ---------- */
+    @font-face { font-family: 'Fraunces'; src: url('fonts/Fraunces-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+    @font-face { font-family: 'Fraunces'; src: url('fonts/Fraunces-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('fonts/Inter-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Inter'; src: url('fonts/Inter-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+
     :root {
+      --cream: #fbf6ee;
+      --paper: #ffffff;
+      --line: #e7ddce;
+      --muted: #6e645c;
       --ink: #171311;
-      --surface: #1e1a17;
-      --cream: #FBF6EE;
-      --fg-muted: rgba(251, 246, 238, 0.55);
-      --sun: #F2A93B;
-      --clay: #C75B39;
-      --sage: #2E7D5B;
-      --border: rgba(251, 246, 238, 0.12);
-      --border-strong: rgba(251, 246, 238, 0.18);
-      --pad-x: 2rem;
-      --font-body: 'Inter', -apple-system, sans-serif;
-      --font-display: 'Fraunces', serif;
+      --ink-surface: #1e1a17;
+      --sun: #f2a93b;
+      --sun-deep: #e3962a;
+      --clay: #c75b39;
+      --clay-deep: #a94a2c;
+      --sage: #2e7d5b;
+      --display: 'Fraunces', Georgia, serif;
+      --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --rounded-lg: 12px;
+      /* One comp pixel at the 1536px reference width; the first viewport scales with it on desktop. */
+      --u: calc(100vw / 1536);
     }
-
-    @media (min-width: 1024px) { :root { --pad-x: 6rem; } }
-
-    /* ---------- Fonts ---------- */
-    @font-face { font-family: 'Fraunces'; src: url('fonts/Fraunces-SemiBold.ttf') format('truetype'); font-weight: 600; }
-    @font-face { font-family: 'Fraunces'; src: url('fonts/Fraunces-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; }
-    @font-face { font-family: 'Inter'; src: url('fonts/Inter-Regular.ttf') format('truetype'); font-weight: 400; }
-    @font-face { font-family: 'Inter'; src: url('fonts/Inter-SemiBold.ttf') format('truetype'); font-weight: 600; }
 
     *, *::before, *::after { box-sizing: border-box; }
-    /* overflow-x: clip prevents horizontal scroll WITHOUT creating a scroll
-       container — using `hidden` here breaks position: sticky on the pinned sections. */
-    html, body { margin: 0; padding: 0; background: var(--ink); color: var(--cream); font-family: var(--font-body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
-
-    /* ---------- Typography ---------- */
-    h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
-    .accent { color: var(--sun); font-style: italic; }
-    .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sun); margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem; }
-    .eyebrow::before { content: "\2014"; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    ::selection { background: var(--sun); color: var(--ink); }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
     /* ---------- Header ---------- */
-    .hero-header { position: absolute; top: 0; left: 0; right: 0; height: 100px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad-x); z-index: 10; }
-    .hero-header-brand img { height: 48px; width: auto; display: block; }
-    .hero-header-links { display: flex; gap: 2.5rem; }
-    .hero-header-links a { font-size: 14px; font-weight: 500; color: var(--fg-muted); text-decoration: none; transition: color 200ms; }
-    .hero-header-links a:hover { color: var(--cream); }
+    .site-header { position: relative; z-index: 10; display: flex; align-items: center; height: calc(98 * var(--u)); padding: 0 calc(80 * var(--u)) 0 calc(88 * var(--u)); }
+    .brand { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); text-decoration: none; color: var(--ink); }
+    .brand svg { width: calc(56 * var(--u)); height: calc(56 * var(--u)); flex: none; }
+    .brand span { font-family: var(--display); font-weight: 600; font-size: calc(46 * var(--u)); letter-spacing: -0.03em; line-height: 1; transform: translateY(calc(-3 * var(--u))); }
+    .site-nav { margin-left: calc(206 * var(--u)); display: flex; gap: calc(56 * var(--u)); }
+    .site-nav a { font-family: var(--body); font-weight: 600; font-size: calc(14.5 * var(--u)); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: color 200ms var(--ease); }
+    .site-nav a:hover { color: var(--clay); }
+    .header-book { margin-left: auto; font-family: var(--display); font-weight: 600; font-size: calc(19 * var(--u)); color: var(--clay-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: calc(9 * var(--u)); transition: color 200ms var(--ease); }
+    .header-book:hover { color: var(--ink); }
 
-    /* ---------- Components ---------- */
-    .btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 36px; border-radius: 8px; font-weight: 600; font-size: 16px; text-decoration: none; cursor: pointer; transition: all 200ms var(--ease); border: 1px solid transparent; }
-    .btn-primary { background: var(--sun); color: var(--ink); }
-    .btn-ghost { background: transparent; border-color: var(--border-strong); color: var(--cream); }
-    .btn-sm { height: 38px; padding: 0 18px; font-size: 14px; border-radius: 6px; }
-    .nav-actions, .hero-header-actions { display: flex; align-items: center; gap: 12px; }
-    @media (max-width: 860px) { .nav-actions .btn-ghost, .hero-header-actions .btn-ghost { display: none; } }
+    /* ---------- First viewport ---------- */
+    .hero { position: relative; height: calc(652 * var(--u)); }
+    .hero-top { display: flex; align-items: flex-start; padding: calc(44 * var(--u)) 0 0 calc(200 * var(--u)); }
+    .hero-copy { width: calc(756 * var(--u)); flex: none; }
+    .hero h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: calc(78 * var(--u)); line-height: 1.02; letter-spacing: -0.03em; color: var(--ink); }
+    .hero h1 em { font-style: italic; font-weight: 400; }
+    .hero .es { margin: calc(22 * var(--u)) 0 0; font-family: var(--display); font-style: italic; font-weight: 400; font-size: calc(33 * var(--u)); line-height: 1.1; color: #96660f; }
+    .hero-rule { width: calc(3 * var(--u)); height: calc(124 * var(--u)); margin: calc(50 * var(--u)) 0 0 calc(2 * var(--u)); border-radius: 2px; background: linear-gradient(180deg, rgba(242,169,59,0) 0%, rgba(242,169,59,0.85) 12%, rgba(242,169,59,0.85) 88%, rgba(242,169,59,0) 100%); flex: none; }
+    .line-readout { margin: calc(66 * var(--u)) 0 0 calc(32 * var(--u)); min-height: calc(110 * var(--u)); }
+    .line-number { display: inline-flex; align-items: center; gap: calc(14 * var(--u)); font-family: var(--display); font-weight: 600; font-size: calc(56 * var(--u)); line-height: 1; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; font-variant-numeric: lining-nums; }
+    .press-hint { display: block; margin-top: calc(10 * var(--u)); font-family: var(--display); font-style: italic; font-weight: 400; font-size: calc(19 * var(--u)); letter-spacing: 0; text-transform: none; color: #6b5a44; }
+    .line-number svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); color: var(--sun); flex: none; transform: translateY(calc(2 * var(--u))); }
+    .line-number:hover .digits { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: calc(8 * var(--u)); text-decoration-color: var(--sun); }
+    .line-caption { margin: calc(22 * var(--u)) 0 0 calc(4 * var(--u)); font-family: var(--body); font-weight: 600; font-size: calc(13.5 * var(--u)); letter-spacing: 0.19em; text-transform: uppercase; color: var(--ink); white-space: nowrap; text-wrap: balance; }
 
-    /* ---------- Nav ---------- */
-    .site-nav { position: fixed; top: 0; left: 0; right: 0; height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad-x); background: rgba(23, 19, 17, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); z-index: 1000; opacity: 0; transform: translateY(-100%); transition: all 500ms var(--ease); }
-    .site-nav.is-visible { opacity: 1; transform: translateY(0); }
-    .site-nav-brand img { height: 42px; width: auto; display: block; }
-    .nav-links { display: flex; gap: 2.5rem; }
-    .nav-links a { font-size: 14px; font-weight: 500; color: var(--fg-muted); text-decoration: none; transition: color 200ms; }
-    .nav-links a:hover { color: var(--cream); }
+    /* The console: the front-desk phone's row of line keys */
+    .console { position: absolute; left: calc(62 * var(--u)); top: calc(304 * var(--u)); width: calc(1412 * var(--u)); height: calc(188 * var(--u)); margin: 0; padding: calc(14 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)) calc(22 * var(--u)); border: 0; border-radius: calc(26 * var(--u)); background: linear-gradient(180deg, #2b241f 0%, #1d1814 55%, #15110e 100%); box-shadow: 0 calc(22 * var(--u)) calc(34 * var(--u)) rgba(23, 19, 17, 0.28), 0 calc(3 * var(--u)) calc(6 * var(--u)) rgba(23, 19, 17, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+    .console legend { position: absolute; }
+    .keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: calc(14.5 * var(--u)); height: 100%; }
+    .key { position: relative; display: grid; grid-template-rows: calc(36 * var(--u)) calc(52 * var(--u)) auto 1fr; justify-items: center; padding: 0 calc(6 * var(--u)); border: 0; border-radius: calc(14 * var(--u)); background: linear-gradient(180deg, #3b3531 0%, #2a2623 14%, #211d1a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 calc(-3 * var(--u)) 0 rgba(0, 0, 0, 0.4), 0 calc(4 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, 0.5); color: #f3ece0; font-family: var(--body); font-weight: 600; font-size: calc(17 * var(--u)); line-height: 1.12; letter-spacing: -0.005em; text-align: center; cursor: pointer; isolation: isolate; transition: transform 160ms var(--ease), filter 220ms var(--ease); }
+    .key::after { content: ""; position: absolute; z-index: -1; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: calc(27 * var(--u)); bottom: calc(7 * var(--u)); border-radius: calc(11 * var(--u)); background: linear-gradient(180deg, #403b38 0%, #36322f 45%, #2e2a27 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 calc(-1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.35); transition: background 220ms var(--ease); }
+    .key::before { content: ""; position: absolute; top: calc(6 * var(--u)); left: 50%; width: calc(46 * var(--u)); height: calc(15 * var(--u)); transform: translateX(-50%); border-radius: 99px; background: linear-gradient(180deg, #a59a8c, #7c7266); border: calc(3 * var(--u)) solid #151210; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12); transition: background 220ms var(--ease), box-shadow 220ms var(--ease); }
+    .key svg { grid-row: 2; align-self: end; width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+    .key span { grid-row: 3; margin-top: calc(11 * var(--u)); }
+    .key:hover { filter: brightness(1.12); }
+    .key:not([aria-pressed="true"])::before { background: linear-gradient(180deg, #c2a777, #8f7a5c); box-shadow: 0 0 calc(5 * var(--u)) rgba(242, 169, 59, 0.18); }
+    .key:not([aria-pressed="true"]):hover::before, .key:not([aria-pressed="true"]):focus-visible::before { background: linear-gradient(180deg, #ffe6a6, #f2b85a); box-shadow: 0 0 calc(10 * var(--u)) rgba(255, 214, 110, 0.6); }
+    .key:active { transform: translateY(calc(2 * var(--u))); }
+    .key[aria-pressed="true"] { color: var(--ink); background: linear-gradient(180deg, #a07a2e 0%, #7a5a20 14%, #5f4517 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 calc(-3 * var(--u)) 0 rgba(140, 80, 10, 0.4), 0 0 calc(30 * var(--u)) rgba(242, 169, 59, 0.45), 0 calc(4 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, 0.45); }
+    .key[aria-pressed="true"]::after { background: linear-gradient(180deg, #fbd57c 0%, #f6c862 50%, #efb84e 100%); }
+    .key[aria-pressed="true"]::before { background: linear-gradient(180deg, #fff8d8, #ffd970); border-color: #4a3410; box-shadow: 0 0 calc(12 * var(--u)) rgba(255, 214, 110, 0.95); }
+    .key:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
 
-    /* ---------- Layout Blocks ---------- */
-    .pin-spacer { position: relative; width: 100%; }
-    .pinned-section { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--ink); }
-    .section-inner { width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 var(--pad-x); }
+    .hero-book { position: absolute; left: 50%; top: calc(536 * var(--u)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: calc(20 * var(--u)); width: calc(322 * var(--u)); justify-content: center; height: calc(76 * var(--u)); padding: 0; border-radius: 999px; background: var(--sun); color: var(--ink); font-family: var(--display); font-weight: 600; font-size: calc(25 * var(--u)); text-decoration: none; white-space: nowrap; box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(199, 128, 22, 0.25); transition: background 200ms var(--ease), transform 200ms var(--ease); }
+    .hero-book svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
+    .hero-book:hover { background: var(--sun-deep); }
+    .hero-book:hover svg { transform: translateX(3px); }
+    .hero-book svg { transition: transform 200ms var(--ease); }
 
-    /* Hero Overhaul */
-    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 4rem; align-items: center; }
-    @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.1fr 1fr; } }
-    h1 { font-size: clamp(52px, 8.5vw, 110px); }
-    .subtext { font-size: 20px; line-height: 1.5; color: var(--fg-muted); max-width: 44ch; margin: 2rem 0; }
-    .spanish-line { font-family: var(--font-display); font-style: italic; font-size: 24px; color: var(--sun); margin-bottom: 3rem; }
-    .ctas { display: flex; gap: 16px; flex-wrap: wrap; }
-    .phone-col { position: relative; perspective: 1500px; display: flex; justify-content: flex-end; }
-    .phone-wrap { width: 340px; height: 680px; transform-style: preserve-3d; will-change: transform; transition: transform 0.1s linear; }
-    .phone-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.5)); }
-    #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; }
+    /* ---------- The problem ---------- */
+    .problem { background: #faf5ec; padding: calc(88 * var(--u)) 6vw calc(120 * var(--u)); text-align: center; }
+    .problem h2 { margin: 0 auto; font-family: var(--display); font-weight: 600; font-size: calc(56 * var(--u)); line-height: 1.04; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+    .problem h2 em { font-style: italic; font-weight: 400; }
+    .problem p { max-width: 58ch; margin: 1.6rem auto 0; font-size: clamp(17px, 1.25vw, 20px); color: var(--muted); text-wrap: pretty; }
 
-    /* Statement Overhaul */
-    .statement-line { font-family: var(--font-display); font-size: clamp(52px, 9vw, 120px); text-align: left; max-width: 1200px; line-height: 1.02; }
-    .word { opacity: 0.32; transition: opacity 0.1s linear; }
+    /* ---------- Shared section rhythm ---------- */
+    .band { padding: clamp(72px, 9vw, 140px) clamp(20px, 6vw, 96px); }
+    .band-inner { max-width: 1240px; margin: 0 auto; }
+    .band h2 { margin: 0 0 0.5em; font-family: var(--display); font-weight: 600; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+    .band h2 em { font-style: italic; font-weight: 400; }
+    .lede { max-width: 60ch; margin: 0 0 clamp(36px, 4vw, 56px); font-size: clamp(17px, 1.25vw, 20px); color: var(--muted); text-wrap: pretty; }
+    .es-note { font-family: var(--display); font-style: italic; color: #96660f; }
+    .ink-band { background: var(--ink); color: var(--cream); }
+    .ink-band .lede { color: rgba(251, 246, 238, 0.72); }
+    .ink-band .es-note { color: var(--sun); }
 
-    /* Principles Overhaul (Lumen 1:1) */
-    .principles-pin .pinned-section { justify-content: flex-start; }
-    .principles-track { display: flex; width: 300vw; height: 100vh; will-change: transform; }
-    .p-slide { width: 100vw; height: 100vh; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; }
-    .p-content { display: grid; grid-template-columns: 1fr; gap: 6rem; align-items: center; width: 100%; max-width: 1200px; padding: 0 var(--pad-x); z-index: 10; }
-    @media (min-width: 1024px) { .p-content { grid-template-columns: 1.3fr 1fr; } }
-    .p-num { position: absolute; top: 50%; left: 0; transform: translateY(-50%); font-family: var(--font-display); font-size: clamp(300px, 40vw, 600px); font-style: italic; color: var(--sun); opacity: 0.04; pointer-events: none; }
-    .p-title { font-size: clamp(48px, 6vw, 96px); margin-bottom: 2rem; }
-    .p-desc { font-size: 24px; color: var(--fg-muted); line-height: 1.4; max-width: 32ch; }
-    .p-asset img { width: 100%; max-width: 500px; border-radius: 12px; border: 1px solid var(--border); }
-    .spine-index { position: absolute; top: 3rem; left: var(--pad-x); font-size: 14px; font-weight: 600; opacity: 0.3; }
-    .spine-note { position: absolute; top: 3rem; right: var(--pad-x); font-family: var(--font-display); font-style: italic; font-size: 18px; opacity: 0.3; }
+    /* ---------- How it works: the call, ring to next step ---------- */
+    .call-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid rgba(251, 246, 238, 0.18); counter-reset: step; }
+    .call-path li { position: relative; padding: 28px 28px 8px 0; counter-increment: step; }
+    .call-path li::before { content: counter(step); position: absolute; top: -14px; left: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); border: 1px solid var(--sun); color: var(--sun); font-family: var(--display); font-weight: 600; font-size: 15px; }
+        .call-path h3 { margin: 10px 0 8px; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 1.8vw, 26px); line-height: 1.15; }
+    .call-path p { margin: 0; font-size: 16px; color: rgba(251, 246, 238, 0.75); max-width: 30ch; }
+    .boundaries { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 80px); margin-top: clamp(56px, 6vw, 88px); padding-top: clamp(40px, 4vw, 56px); border-top: 1px solid rgba(251, 246, 238, 0.18); }
+    .boundaries h3 { margin: 0 0 10px; font-family: var(--display); font-weight: 600; font-size: clamp(24px, 2.2vw, 32px); line-height: 1.15; }
+    .boundaries p { margin: 0; color: rgba(251, 246, 238, 0.75); max-width: 52ch; }
+    .facts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .facts-list li { display: flex; gap: 12px; align-items: baseline; font-size: 17px; }
+    .facts-list li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); transform: translateY(-2px); }
+    .more-links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 36px; }
+    .more-links a { color: var(--cream); text-decoration: underline; text-decoration-color: rgba(242, 169, 59, 0.6); text-underline-offset: 5px; font-weight: 600; }
+    .more-links a:hover { text-decoration-color: var(--sun); }
 
-    /* Tools Overhaul */
-    .window-chrome { width: 100%; max-width: 1000px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transform-origin: center center; position: relative; }
-    .demo-pin .section-inner, .roi-pin .section-inner { display: flex; flex-direction: column; align-items: center; width: 100%; }
-    .window-tabs { height: 48px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 16px; }
-    .window-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.1); }
-    .window-body { padding: 4rem; min-height: 450px; }
-    .transcript-line { margin-bottom: 2rem; display: flex; gap: 1.5rem; font-size: 18px; opacity: 0; transform: translateY(10px); transition: all 0.6s var(--ease); }
-    .transcript-line.in-view { opacity: 1; transform: translateY(0); }
-    .t-tag { font-size: 12px; font-weight: 700; color: var(--sun); width: 60px; flex-shrink: 0; margin-top: 5px; }
+    /* ---------- Industries: every demo line ---------- */
+    .lines-table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .lines-table caption { text-align: left; }
+    .lines-table th { text-align: left; padding: 0 16px 14px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); }
+    .lines-table td { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+    .lines-table tr:hover td { background: rgba(242, 169, 59, 0.07); }
+    .lines-table .who { font-family: var(--display); font-weight: 600; font-size: 21px; }
+    .lines-table .biz { font-weight: 600; }
+    .lines-table .kind { color: var(--muted); }
+    .lines-table a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: text-decoration-color 200ms var(--ease); }
+    .lines-table a:hover { text-decoration-color: var(--clay); }
+    .lines-table .tel { font-family: var(--display); font-weight: 600; font-size: 20px; white-space: nowrap; text-decoration: none; }
+    .lines-table .tel:hover { color: var(--clay); }
+    .table-note { margin: 22px 0 0; font-size: 15px; color: var(--muted); }
 
-    /* ---------- Demo Playback ---------- */
-    .demo-overlay { position: absolute; inset: 0; background: rgba(23, 19, 17, 0.4); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 50; transition: opacity 0.4s var(--ease); cursor: pointer; }
-    .demo-overlay.is-playing { opacity: 0; pointer-events: none; }
-    .play-btn { width: 80px; height: 80px; background: var(--sun); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--ink); transform: scale(1); transition: transform 0.3s var(--ease); box-shadow: 0 0 40px rgba(242, 169, 59, 0.3); }
-    .demo-overlay:hover .play-btn { transform: scale(1.1); }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4d; margin-right: 6px; animation: blink 1s infinite; }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-    
-    .demo-cta { margin-top: 2.5rem; text-align: center; }
-    .demo-cta p { color: var(--fg-muted); font-size: 1rem; margin: 0 0 1.25rem; }
-    .demo-cta .demo-cta-hint { font-size: 13px; opacity: 0; margin: 1rem 0 0; transition: opacity 300ms var(--ease); }
-    .demo-cta .demo-cta-hint.is-visible { opacity: 0.75; }
-    /* Draws the eye to the live widget when the CTA is pressed. filter does not
-       affect layout, so it cannot disturb the widget's own positioning. */
-    @keyframes solAttn { 0%, 100% { filter: drop-shadow(0 0 0 rgba(242, 169, 59, 0)); } 50% { filter: drop-shadow(0 0 22px rgba(242, 169, 59, 0.9)); } }
-    elevenlabs-convai.sol-attn { animation: solAttn 1.1s var(--ease) 3; }
-    @media (prefers-reduced-motion: reduce) { elevenlabs-convai.sol-attn { animation: none; } }
+    /* ---------- Pricing ---------- */
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+    .plan { padding: 30px 26px 30px 0; }
+    .plan + .plan { padding-left: 26px; border-left: 1px solid var(--line); }
+    .plan h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 26px; }
+    .plan .fit { margin: 4px 0 22px; color: var(--muted); font-size: 15px; }
+    .plan .price { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(40px, 3.6vw, 52px); line-height: 1; letter-spacing: -0.02em; }
+    .plan .price small { font-family: var(--body); font-weight: 400; font-size: 15px; letter-spacing: 0; color: var(--muted); }
+    .plan dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 22px 0 0; font-size: 15px; }
+    .plan dt { color: var(--muted); }
+    .plan dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .plan.custom .price { font-size: clamp(30px, 2.6vw, 38px); }
+    .included { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 5vw, 80px); margin-top: 44px; }
+    .included h3 { margin: 0 0 14px; font-family: var(--display); font-weight: 600; font-size: 24px; }
+    .included ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+    .included li { break-inside: avoid; padding: 6px 0 6px 22px; position: relative; }
+    .included li::before { content: ""; position: absolute; left: 0; top: 0.95em; width: 10px; height: 2px; background: var(--sun); }
+    .terms p { margin: 0 0 12px; color: var(--muted); }
+    .terms strong { color: var(--ink); }
 
-    .demo-status { position: absolute; bottom: 20px; right: 20px; display: flex; align-items: center; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--fg-muted); letter-spacing: 0.1em; opacity: 0; transition: opacity 0.3s; }
-    .demo-status.is-active { opacity: 1; }
-    
-    .wave-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: linear-gradient(transparent, rgba(242, 169, 59, 0.05)); display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 5px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-    .wave-bar.is-active { opacity: 1; }
-    .wave-line { width: 3px; background: var(--sun); border-radius: 2px; height: 10px; animation: wave-pulse 1s infinite ease-in-out; }
-    @keyframes wave-pulse { 0%, 100% { height: 8px; } 50% { height: 24px; } }
+    /* ---------- Calculator ---------- */
+    .calc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+    .calc label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; margin-bottom: 12px; }
+    .calc output { font-family: var(--display); font-weight: 600; font-size: 28px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .calc .field { margin-bottom: 34px; }
+    .calc .hint { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
+    .calc input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--sun) var(--fill, 20%), var(--line) var(--fill, 20%)); cursor: pointer; }
+    .calc input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); border: 4px solid var(--cream); box-shadow: 0 2px 6px rgba(23, 19, 17, 0.35); }
+    .calc input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); border: 4px solid var(--cream); box-shadow: 0 2px 6px rgba(23, 19, 17, 0.35); }
+    .calc-result { padding: clamp(28px, 3vw, 44px); border-radius: 14px; background: var(--ink); color: var(--cream); text-align: center; }
+    .calc-result .label { margin: 0; font-size: 15px; color: rgba(251, 246, 238, 0.72); }
+    .calc-result .big { margin: 10px 0 12px; font-family: var(--display); font-weight: 600; font-size: clamp(40px, 5vw, 76px); line-height: 1; letter-spacing: -0.02em; color: var(--cream); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .calc-result .fine { margin: 0 auto; max-width: 42ch; font-size: 14px; color: rgba(251, 246, 238, 0.72); }
+    .calc-result a { color: var(--cream); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--sun); }
 
-    /* Typing indicator */
-    .typing-indicator { font-size: 14px; color: var(--sun); display: none; margin-top: 10px; }
-    .typing-indicator.is-active { display: block; }
-    .typing-indicator span { animation: typing 1s infinite; opacity: 0; }
-    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
-    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes typing { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+    /* ---------- FAQ ---------- */
+    .faq-list { border-top: 1px solid var(--ink); }
+    .faq-list details { border-bottom: 1px solid var(--line); }
+    .faq-list summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.25; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { content: ""; flex: none; width: 14px; height: 14px; border-right: 2px solid var(--clay); border-bottom: 2px solid var(--clay); transform: rotate(45deg) translate(-3px, -3px); transition: transform 240ms var(--ease); }
+    .faq-list details[open] summary::after { transform: rotate(-135deg) translate(-3px, -3px); }
+    .faq-list summary:hover { color: var(--clay-deep); }
+    .faq-list .answer { padding: 0 0 26px; max-width: 70ch; color: #3d3631; }
+    .faq-list .answer p { margin: 0 0 10px; }
+    .faq-layout { display: grid; grid-template-columns: 0.8fr 1.6fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
 
-    /* ---------- Lead Form ---------- */
-    .calc-label { font-size: 14px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; display: block; }
-    .calc-val { font-family: var(--font-display); font-size: 32px; color: var(--sun); }
-    input[type=range] { width: 100%; accent-color: var(--sun); height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; cursor: pointer; appearance: none; }
-    .calc-result-box { background: rgba(242, 169, 59, 0.05); border: 1px solid rgba(242, 169, 59, 0.1); border-radius: 20px; padding: 3rem; text-align: center; margin-top: 3rem; }
-    .calc-result-val { font-family: var(--font-display); font-size: clamp(64px, 10vw, 110px); color: var(--sun); margin: 1rem 0; }
+    /* ---------- Talk to the sales agent ---------- */
+    .ask { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+    .ask .sales-line { display: inline-block; margin-top: 8px; font-family: var(--display); font-weight: 600; font-size: clamp(30px, 2.8vw, 42px); color: var(--cream); text-decoration: none; }
+    .ask .sales-line:hover { color: var(--sun); }
+    #sol-agent-root { display: grid; place-items: center; min-height: 260px; }
+    #sol-agent-root button { font-family: var(--body); font-weight: 600; font-size: 16px; border-radius: 999px; padding: 14px 26px; border: 1px solid var(--sun); background: var(--sun); color: var(--ink); cursor: pointer; transition: background 200ms var(--ease); }
+    #sol-agent-root button:hover { background: var(--sun-deep); }
+    #sol-agent-root .sol-agent-container > div { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 
-    /* ---------- Lead Form ---------- */
-    .footer-section { background: #1a1614; padding: 10rem var(--pad-x); border-top: 1px solid var(--border); }
+    /* ---------- Close and contact ---------- */
+    .close { text-align: center; }
+    .close h2 { max-width: 16ch; margin-left: auto; margin-right: auto; }
+    .close .es-line { margin: -0.2em 0 36px; font-family: var(--display); font-style: italic; font-size: clamp(22px, 2vw, 30px); color: #96660f; }
+    .book-big { display: inline-flex; align-items: center; gap: 16px; height: 68px; padding: 0 40px; border-radius: 999px; background: var(--sun); color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 24px; text-decoration: none; transition: background 200ms var(--ease); }
+    .book-big:hover { background: var(--sun-deep); }
+    .book-big svg { width: 24px; height: 24px; }
+    .contact { max-width: 640px; margin: clamp(56px, 6vw, 88px) auto 0; text-align: left; }
+    .contact h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 26px; text-align: center; }
+    .contact > p { margin: 0 0 28px; color: var(--muted); text-align: center; }
+    .contact label { display: block; margin: 0 0 6px; font-weight: 600; font-size: 15px; }
+    .contact input, .contact textarea { width: 100%; margin: 0 0 20px; padding: 14px 16px; border: 1px solid #d6c8b2; border-radius: 12px; background: var(--cream); color: var(--ink); font: 400 17px/1.4 var(--body); transition: border-color 200ms var(--ease); }
+    .contact input::placeholder, .contact textarea::placeholder { color: #857a70; }
+    .contact input:focus-visible, .contact textarea:focus-visible { outline: none; border-color: var(--sun); box-shadow: 0 0 0 3px rgba(242, 169, 59, 0.25); }
+    .contact textarea { min-height: 120px; resize: vertical; }
+    .contact button { width: 100%; height: 56px; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 600 17px var(--body); cursor: pointer; transition: background 200ms var(--ease), color 200ms var(--ease); }
+    .contact button:hover { background: var(--ink); color: var(--cream); }
+    .contact button:disabled { opacity: 0.6; cursor: progress; }
+    .form-error { margin: 14px 0 0; color: var(--clay-deep); font-weight: 600; }
+    .form-success { padding: 28px; border-radius: 12px; background: #efe4d2; text-align: center; }
+    .form-success h4 { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 24px; color: var(--sage); }
+    .form-success p { margin: 0; color: var(--muted); }
 
-    /* ---------- Demo lines directory ---------- */
-    .demos-section { background: var(--ink); padding: 8rem var(--pad-x); border-top: 1px solid var(--border); }
-    .demos-section .section-inner { max-width: 1100px; margin: 0 auto; }
-    .demos-section h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(36px, 5vw, 64px); line-height: 1.05; margin: 0 0 1rem; }
-    .demos-section .demos-lede { color: var(--fg-muted); font-size: 18px; max-width: 640px; margin: 0 0 3rem; }
-    .demos-table { width: 100%; border-collapse: collapse; font-size: 16px; }
-    .demos-table th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); padding: 0 1rem 1rem; border-bottom: 1px solid var(--border-strong); }
-    .demos-table td { padding: 1.25rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .demos-table tr.is-flagship td { background: rgba(242, 169, 59, 0.06); }
-    .demos-table .demo-agent { font-family: var(--font-display); font-size: 22px; color: var(--sun); white-space: nowrap; }
-    .demos-table .demo-biz { font-weight: 600; }
-    .demos-table .demo-industry { color: var(--fg-muted); }
-    .demos-table a { color: var(--cream); text-decoration: none; border-bottom: 1px solid var(--border-strong); transition: border-color 0.2s var(--ease), color 0.2s var(--ease); }
-    .demos-table a:hover { color: var(--sun); border-color: var(--sun); }
-    .demos-table .demo-phone a { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .demos-note { margin-top: 2rem; font-size: 14px; color: var(--fg-muted); }
-    @media (max-width: 860px) {
-      .demos-section { padding: 5rem var(--pad-x); }
-      .demos-table thead { display: none; }
-      .demos-table, .demos-table tbody, .demos-table tr, .demos-table td { display: block; width: 100%; }
-      .demos-table tr { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
-      .demos-table tr.is-flagship { background: rgba(242, 169, 59, 0.06); padding: 1.25rem 1rem; border-radius: var(--rounded-lg); }
-      .demos-table td { padding: 0.2rem 0; border: 0; background: none !important; }
-      .demos-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); margin: 0.6rem 0 0.15rem; }
-      .demos-table .demo-agent[data-label]::before { display: none; }
+    /* ---------- Footer ---------- */
+    .site-footer { background: var(--ink); color: rgba(251, 246, 238, 0.75); padding: 64px clamp(20px, 6vw, 96px) 36px; font-size: 15px; }
+    .foot-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 36px; }
+    .foot-brand .line { margin: 14px 0 4px; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--cream); }
+    .foot-brand .line-es { margin: 0; font-family: var(--display); font-style: italic; color: var(--sun); }
+    .site-footer h4 { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sun); }
+    .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+    .site-footer a { color: rgba(251, 246, 238, 0.78); text-decoration: none; transition: color 200ms var(--ease); }
+    .site-footer a:hover { color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
+    .foot-bottom { max-width: 1240px; margin: 48px auto 0; padding-top: 22px; border-top: 1px solid rgba(251, 246, 238, 0.14); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: rgba(251, 246, 238, 0.6); }
+    /* Signature motion: the line rings when a key is pressed */
+    @keyframes ring { 0%, 100% { transform: translateY(calc(2 * var(--u))) rotate(0); } 15% { transform: translateY(calc(2 * var(--u))) rotate(-14deg); } 30% { transform: translateY(calc(2 * var(--u))) rotate(12deg); } 45% { transform: translateY(calc(2 * var(--u))) rotate(-9deg); } 60% { transform: translateY(calc(2 * var(--u))) rotate(6deg); } 75% { transform: translateY(calc(2 * var(--u))) rotate(-3deg); } }
+    @keyframes swap-in { from { opacity: 0; transform: translateY(0.35em); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes lamp-on { 0% { filter: brightness(0.6); } 40% { filter: brightness(1.5); } 100% { filter: brightness(1); } }
+    .line-readout.is-ringing .line-number svg { animation: ring 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    .line-readout.is-ringing .digits, .line-readout.is-ringing .line-caption { animation: swap-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .line-readout.is-ringing .line-caption { animation-delay: 60ms; }
+    .key[aria-pressed="true"]::before { animation: lamp-on 520ms ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .line-readout.is-ringing .line-number svg, .line-readout.is-ringing .digits, .line-readout.is-ringing .line-caption, .key[aria-pressed="true"]::before { animation: none; }
+      .key, .hero-book, .hero-book svg, .faq-list summary::after { transition: none; }
     }
-    .form-box { background: var(--ink); border: 1px solid var(--border); padding: 5rem; border-radius: 32px; max-width: 900px; margin: 4rem auto 0; }
-    .alt-cta { max-width: 900px; margin: 2.5rem auto 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-    .alt-cta p { margin: 0; color: var(--fg-muted); font-size: 1.05rem; }
-    .form-input { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; height: 60px; padding: 0 20px; color: #fff; font-size: 17px; width: 100%; transition: border-color 0.3s; margin-bottom: 1.5rem; }
-    .form-input:focus { border-color: var(--sun); outline: none; }
+    /* ---------- Menu toggle + sticky booking bar (small screens) ---------- */
+    .menu-toggle, .mobile-book { display: none; }
 
-    /* ---------- Site Footer (bottom menu) ---------- */
-    .site-footer { background: var(--ink); border-top: 1px solid var(--border); padding: 6rem var(--pad-x) 3rem; }
-    .footer-inner { max-width: 1400px; margin: 0 auto; }
-    .footer-top { display: grid; grid-template-columns: 1fr; gap: 4rem; padding-bottom: 4rem; border-bottom: 1px solid var(--border); }
-    @media (min-width: 1024px) { .footer-top { grid-template-columns: 1.4fr 2fr; gap: 6rem; } }
-    .footer-brand img { height: 80px; width: auto; max-width: 100%; display: block; }
-    .footer-tagline { font-size: 15px; line-height: 1.5; color: var(--fg-muted); max-width: 32ch; margin: 1.5rem 0 0; }
-    .footer-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-    .footer-col { display: flex; flex-direction: column; gap: 1rem; }
-    .footer-heading { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sun); margin-bottom: 0.25rem; }
-    .footer-col a { font-size: 15px; color: var(--fg-muted); text-decoration: none; transition: color 200ms var(--ease); width: fit-content; }
-    .footer-col a:hover { color: var(--cream); }
-    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding-top: 2.5rem; }
-    .footer-copy { font-size: 13px; color: var(--fg-muted); }
-    .footer-social { display: flex; gap: 1rem; }
-    .footer-social a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 8px; color: var(--fg-muted); transition: color 200ms var(--ease), border-color 200ms var(--ease); }
-    .footer-social a:hover { color: var(--sun); border-color: var(--border-strong); }
-    .footer-social svg { width: 18px; height: 18px; }
+    @media (max-width: 899px) {
+      :root { --u: 1px; }
+      .site-header { height: 64px; padding: 0 20px; gap: 14px; }
+      .brand svg { width: 34px; height: 34px; }
+      .brand span { font-size: 30px; transform: none; }
+      .site-nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 8px 20px 16px; background: var(--cream); border-bottom: 1px solid var(--line); box-shadow: 0 12px 24px rgba(23, 19, 17, 0.08); }
+      .site-nav.is-open { display: flex; }
+      .site-nav a { padding: 14px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+      .site-nav a:last-child { border-bottom: 0; }
+      .header-book { font-size: 16px; text-underline-offset: 6px; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); cursor: pointer; }
+      .menu-toggle svg { width: 20px; height: 20px; }
 
-    /* ---------- Utilities ---------- */
-    .noise { position: fixed; inset: 0; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAA6fS0EAAAABlBMVEUAAAD///+l2Z/dAAAACXBIWXMAAAsTAAALEwEAmpwYAAAARElEQVQ4y2NgYGRkAALMTGzMDKyMjIyMTKxsjIzMTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKxsTKzMTAwMAD6PAZpI50+pAAAAAElFTkSuQmCC"); opacity: 0.04; pointer-events: none; z-index: 2000; }
-    .thread { position: fixed; top: 0; right: 24px; width: 1.5px; height: 100vh; background: var(--sun); transform-origin: top; transform: scaleY(0); z-index: 1000; }
+      .hero { height: auto; display: flex; flex-direction: column; padding: 18px 20px 40px; }
+      .hero-top { display: contents; }
+      .hero-copy { width: auto; order: 1; }
+      .hero h1 { font-size: clamp(38px, 11vw, 56px); line-height: 1.02; }
+      .hero .es { margin-top: 12px; font-size: clamp(19px, 5.2vw, 24px); }
+      .hero-rule { display: none; }
+      .console { order: 2; position: static; width: auto; height: auto; margin: 26px 0 0; padding: 10px; border-radius: 18px; }
+      .keys { grid-template-columns: repeat(2, 1fr); gap: 8px; height: auto; }
+      .key { grid-template-rows: none; grid-template-columns: 28px 1fr; align-items: center; justify-items: start; gap: 10px; min-height: 54px; padding: 8px 12px 8px 14px; font-size: 15px; text-align: left; border-radius: 10px; }
+      .key::after { left: 4px; right: 4px; top: 4px; bottom: 5px; border-radius: 8px; }
+      .key::before { top: 50%; left: auto; right: 12px; width: 10px; height: 10px; transform: translateY(-50%); border-width: 2px; }
+      .key svg { grid-row: auto; align-self: center; width: 26px; height: 26px; }
+      .key span { grid-row: auto; margin: 0; padding-right: 14px; }
+      .line-readout { order: 3; margin: 22px 0 0; min-height: 0; }
+      .line-number { font-size: clamp(32px, 9vw, 44px); gap: 10px; }
+      .line-number svg { width: 28px; height: 28px; transform: none; }
+      @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } }
+      .line-caption { margin: 10px 0 0; font-size: 12px; letter-spacing: 0.14em; white-space: normal; line-height: 1.5; }
+      .press-hint { font-size: 17px; margin-top: 6px; }
+      .hero-book { order: 4; position: static; transform: none; align-self: stretch; width: auto; margin-top: 26px; height: 58px; font-size: 21px; }
+      .hero-book svg { width: 22px; height: 22px; }
+
+      .problem { padding: 64px 22px 72px; }
+      .problem h2 { font-size: clamp(30px, 8.4vw, 44px); }
+      .problem h2 br { display: none; }
+
+      .call-path { grid-template-columns: 1fr; border-top: 0; border-left: 1px solid rgba(251, 246, 238, 0.18); margin-left: 14px; }
+      .call-path li { padding: 0 0 30px 30px; }
+      .call-path li::before { top: 0; left: -15px; }
+      .call-path h3 { margin-top: 0; }
+      .boundaries { grid-template-columns: 1fr; }
+
+      .lines-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .lines-table, .lines-table tbody, .lines-table tr, .lines-table td { display: block; }
+      .lines-table { width: 100%; }
+      .lines-table tr { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+      .lines-table td { padding: 0; border: 0; width: auto; }
+      .lines-table .who { grid-column: 1; font-size: 20px; }
+      .lines-table td:last-child { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+      .lines-table .biz, .lines-table .kind, .lines-table td:nth-child(4) { grid-column: 1; font-size: 15px; }
+      .lines-table tr:hover td { background: none; }
+      .lines-table .tel { font-size: 16px; display: inline-block; padding: 9px 12px; border: 1px solid var(--ink); border-radius: 999px; }
+
+      .plans { grid-template-columns: 1fr 1fr; }
+      .plan, .plan + .plan { padding: 24px 16px 24px 0; border-left: 0; }
+      .plan:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+      .plan:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .included { grid-template-columns: 1fr; }
+      .calc, .faq-layout, .ask { grid-template-columns: 1fr; }
+      #sol-agent-root { min-height: 0; justify-items: start; }
+      .foot-inner { grid-template-columns: 1fr 1fr; }
+      .foot-brand { grid-column: 1 / -1; }
+
+      .mobile-book { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; background: var(--sun); color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 19px; text-decoration: none; box-shadow: 0 8px 20px rgba(23, 19, 17, 0.22); transform: translateY(150%); visibility: hidden; }
+      .mobile-book.is-visible { transform: none; visibility: visible; transition: transform 300ms var(--ease); }
+      .site-footer { padding-bottom: 96px; }
+      .ink-band .plan:nth-child(even), .ink-band .plan:nth-child(n+3), .ink-band .plan + .plan { border-color: rgba(251, 246, 238, 0.16); }
+    }
+    @media (max-width: 480px) {
+      .plans { grid-template-columns: 1fr; }
+      .plan:nth-child(even) { padding-left: 0; border-left: 0; }
+      .plan + .plan { border-top: 1px solid var(--line); }
+      .included ul { columns: 1; }
+      .foot-inner { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 900px) and (max-width: 1180px) {
+      .call-path { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
+    }
+    /* Darker grounds instead of white bands */
+    .sand-band { background: #efe4d2; }
+    .sand-band .faq-list details { border-bottom-color: #d8c9b1; }
+    .ink-band .plans { border-top-color: rgba(251, 246, 238, 0.35); border-bottom-color: rgba(251, 246, 238, 0.35); }
+    .ink-band .plan + .plan { border-left-color: rgba(251, 246, 238, 0.16); }
+    .ink-band .plan .fit, .ink-band .plan dt, .ink-band .plan .price small, .ink-band .terms p { color: rgba(251, 246, 238, 0.7); }
+    .ink-band .terms strong { color: var(--cream); }
+    .ink-band .plan .price { color: var(--cream); }
+    /* Demo table rows carry the console's lamp */
+    .lines-table .who { position: relative; padding-left: 22px; }
+    .lines-table .who::before { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 6px; margin-top: -3px; border-radius: 99px; background: linear-gradient(180deg, #c2a777, #8f7a5c); box-shadow: 0 0 0 1.5px #2a2420; transition: background 220ms var(--ease), box-shadow 220ms var(--ease); }
+    .lines-table tr:hover .who::before, .lines-table tr:focus-within .who::before { background: linear-gradient(180deg, #fff3c4, #f2b85a); box-shadow: 0 0 0 1.5px #2a2420, 0 0 8px rgba(242, 169, 59, 0.7); }
   </style>
 </head>
 <body>
-  <div class="noise"></div>
-  <div class="thread" id="scroll-thread"></div>
-
-  <nav class="site-nav" id="main-nav">
-    <div class="site-nav-brand"><img src="SolReception-Logo-Pack 2/svg/horizontal_white.svg" alt="Sol"></div>
-    <div class="nav-links">
-      <a href="features/receptionist/">Features</a>
-      <a href="solutions/">Solutions</a>
-      <a href="sol-missed-call-calculator.html">Calculator</a>
-      <a href="#demo">Live Demo</a>
-      <a href="#roi">ROI</a>
-      <a href="#demos">Demo lines</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Sol Reception home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#F2A93B" d="M24 14a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM22.3 2.5h3.4v5.2h-3.4zM22.3 40.3h3.4v5.2h-3.4zM2.5 22.3h5.2v3.4H2.5zM40.3 22.3h5.2v3.4h-5.2zM8.4 6l3.7 3.7-2.4 2.4L6 8.4zM38.3 35.9l3.7 3.7-2.4 2.4-3.7-3.7zM6 39.6l3.7-3.7 2.4 2.4L8.4 42zM35.9 9.7L39.6 6 42 8.4l-3.7 3.7z"/></svg>
+      <span>sol</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="#how-it-works">How it works</a>
+      <a href="#industries">Industries</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
       <a href="blog/">Blog</a>
-    </div>
-    <div class="nav-actions">
-      <a href="#contact" class="btn btn-sm btn-ghost">Contact us</a>
-      <a href="https://lnlcrm.com/book/sol-reception" class="btn btn-sm btn-clay" style="background: var(--clay); color: #fff;">Book a demo call</a>
-    </div>
-  </nav>
+    </nav>
+    <a class="header-book" href="https://lnlcrm.com/book/sol-reception">Book a demo call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
 
-  <!-- HERO -->
-  <div class="hero-pin pin-spacer" style="height: 150vh;">
-    <section class="pinned-section">
-      <header class="hero-header">
-        <div class="hero-header-brand"><img src="SolReception-Logo-Pack 2/svg/horizontal_white.svg" alt="Sol"></div>
-        <div class="hero-header-links">
-          <a href="features/receptionist/">Features</a>
-          <a href="solutions/">Solutions</a>
-          <a href="sol-missed-call-calculator.html">Calculator</a>
-          <a href="#demo">Live Demo</a>
-          <a href="#roi">ROI</a>
-          <a href="#demos">Demo lines</a>
-          <a href="blog/">Blog</a>
-        </div>
-        <div class="hero-header-actions">
-          <a href="#contact" class="btn btn-sm btn-ghost">Contact us</a>
-          <a href="https://lnlcrm.com/book/sol-reception" class="btn btn-sm btn-clay" style="background: var(--clay); color: #fff;">Book a demo call</a>
-        </div>
-      </header>
-      <div class="section-inner hero-grid">
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-top">
         <div class="hero-copy">
-          <p class="eyebrow">Bilingual AI Receptionist</p>
-          <h1>Your Spanish-speaking patients are <em class="accent">calling</em>.</h1>
-          <p class="subtext">Sol is a bilingual front desk that answers every call in English and Spanish, books the appointment, and texts you the ones that need a human. 24/7.</p>
-          <p class="spanish-line">Sol contesta en ingl&eacute;s y en espa&ntilde;ol, las 24 horas.</p>
-          <div class="ctas">
-            <a href="#demo" class="btn btn-primary">Hear a real bilingual call</a>
-            <a href="#roi" class="btn btn-ghost">See what you're losing</a>
+          <h1 id="hero-title">Every call answered.<br>English <em>and</em> español.</h1>
+          <p class="es" lang="es">Cada llamada contestada. En español y English.</p>
+        </div>
+        <div class="hero-rule" aria-hidden="true"></div>
+        <div class="line-readout" aria-live="polite">
+          <a class="line-number" id="line-number" href="tel:+16195771002">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+            <span class="digits" id="line-digits">(619) 577-1002</span>
+          </a>
+          <p class="line-caption" id="line-caption">Questions about Sol? Call our AI sales line.<span class="press-hint">Or press your line to hear Sol answer it.</span></p>
+        </div>
+      </div>
+
+      <fieldset class="console">
+        <legend class="sr-only">Pick your business to hear Sol answer its demo line</legend>
+        <div class="keys" id="keys">
+          <button type="button" class="key" data-line="dental" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7c-5 0-8 4-8 9 0 6 3 9 4 14 1 6 2 12 5 12 3 0 3-9 8-9s5 9 8 9c3 0 4-6 5-12 1-5 4-8 4-14 0-5-3-9-8-9-4 0-6 2-9 2s-5-2-9-2z"/></svg><span>Dental</span></button>
+          <button type="button" class="key" data-line="medspa" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 36c-4-4-6-9-6-14s2-9 6-12c4 3 6 7 6 12s-2 10-6 14z"/><path d="M24 36c-6 0-12-3-15-9 3-2 7-3 11-2"/><path d="M24 36c6 0 12-3 15-9-3-2-7-3-11-2"/><path d="M24 36c-8 2-14 0-18-4M24 36c8 2 14 0 18-4"/></svg><span>Med spa</span></button>
+          <button type="button" class="key" data-line="chiropractic" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="5" width="10" height="6" rx="2.5"/><rect x="18" y="14" width="12" height="6" rx="2.5"/><rect x="18" y="23" width="12" height="6" rx="2.5"/><rect x="19" y="32" width="10" height="5" rx="2.5"/><path d="M22 40l2 3 2-3"/></svg><span>Chiropractic</span></button>
+          <button type="button" class="key" data-line="dermatology" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 42v-6h4a3 3 0 0 0 3-3v-5l3-1-3-6c0-9-6-15-14-15S9 12 9 20c0 5 2 8 5 11v11"/><path d="M27 21h.01M22 27c1 1 3 1 4 0"/></svg><span>Dermatology</span></button>
+          <button type="button" class="key" data-line="family" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7h10v12h12v10H29v12H19V29H7V19h12z"/></svg><span>Family medicine</span></button>
+          <button type="button" class="key" data-line="home" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 22L24 8l17 14"/><path d="M11 19v21h26V19"/><path d="M20 40V28h8v12"/><path d="M33 13V8h4v8"/></svg><span>Home services</span></button>
+          <button type="button" class="key" data-line="realestate" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 22L24 8l17 14"/><path d="M11 19v21h26V19"/><path d="M20 40V29h8v11"/></svg><span>Real estate</span></button>
+          <button type="button" class="key" data-line="law" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 7v34M15 41h18M10 13h28"/><path d="M14 13l-6 13a6 6 0 0 0 12 0z"/><path d="M34 13l-6 13a6 6 0 0 0 12 0z"/></svg><span>Law</span></button>
+          <button type="button" class="key" data-line="salon" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="35" r="5.5"/><circle cx="35" cy="35" r="5.5"/><path d="M17 31L36 7M31 31L12 7"/></svg><span>Salon</span></button>
+          <button type="button" class="key" data-line="vet" aria-pressed="false"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="13" cy="20" rx="3.5" ry="4.5"/><ellipse cx="20" cy="12" rx="3.5" ry="4.5"/><ellipse cx="28" cy="12" rx="3.5" ry="4.5"/><ellipse cx="35" cy="20" rx="3.5" ry="4.5"/><path d="M24 23c-5 0-11 8-11 13 0 3 2 5 5 5 2 0 4-1 6-1s4 1 6 1c3 0 5-2 5-5 0-5-6-13-11-13z"/></svg><span>Vet</span></button>
+        </div>
+      </fieldset>
+
+      <a class="hero-book" href="https://lnlcrm.com/book/sol-reception">Book a demo call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section class="problem" aria-labelledby="problem-title">
+      <h2 id="problem-title">The leak is not your marketing. <br>It is <em>your</em> phone after 5pm.</h2>
+      <p>People call when they're ready: after hours, at lunch, while your team is with someone else. A caller who reaches voicemail often moves on to whoever answers first. Sol answers, in English or Spanish, and moves the call to a next step.</p>
+    </section>
+
+    <section class="band ink-band" id="how-it-works" aria-labelledby="how-title">
+      <div class="band-inner">
+        <h2 id="how-title">From ring to next <em>step</em>.</h2>
+        <p class="lede">An answering service takes a message. Sol moves the call forward, the same way on every plan. <span class="es-note" lang="es">Sigue el idioma de quien llama.</span></p>
+        <ol class="call-path">
+          <li><h3>Sol answers</h3><p>Every call, 24/7, in English or Spanish, following the caller's language and switching when they switch.</p></li>
+          <li><h3>Sol understands the need</h3><p>It qualifies the caller and sorts the request: routine, urgent, or something your team should handle.</p></li>
+          <li><h3>Sol acts</h3><p>Routine appointments go straight onto your calendar. Urgent calls go to a person, not into a slot.</p></li>
+          <li><h3>Everyone gets the follow-up</h3><p>Your team gets a text with the details. The caller gets a confirmation text.</p></li>
+        </ol>
+        <div class="boundaries">
+          <div>
+            <h3>Clear limits make a better receptionist.</h3>
+            <p>Sol works alongside your front desk. It does not give medical advice, discuss sensitive account details, or guess when it doesn't know. It routes those calls to your team.</p>
+            <div class="more-links">
+              <a href="features/receptionist/">The 24/7 receptionist</a>
+              <a href="features/scheduling/">Reminders and reschedules</a>
+              <a href="features/communication/">Reactivation outreach</a>
+              <a href="features/insurance/">Insurance verification add-on</a>
+            </div>
+          </div>
+          <ul class="facts-list">
+            <li>HIPAA-ready, with a BAA available for healthcare practices.</li>
+            <li>No audio recordings stored. A text transcript is kept as the record.</li>
+            <li>Reminders, reschedules and reactivation outreach included.</li>
+            <li>Live 48 hours after we receive your intake form.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="industries" aria-labelledby="industries-title">
+      <span id="demo" aria-hidden="true"></span><span id="demo-lines" aria-hidden="true"></span>
+      <div class="band-inner">
+        <h2 id="industries-title">Call a demo line. Hear your business <em>answered</em>.</h2>
+        <p class="lede">Each line is a fictional business with a real Sol receptionist on the phone. Call the one closest to yours and talk to it the way your callers would, in English or Spanish.</p>
+        <table class="lines-table">
+          <caption class="sr-only">Sol demo lines by industry</caption>
+          <thead><tr><th scope="col">Receptionist</th><th scope="col">Business</th><th scope="col">Industry</th><th scope="col">Demo site</th><th scope="col">Call</th></tr></thead>
+          <tbody>
+            <tr><td class="who">Elena</td><td class="biz">Pacific Bay Dental</td><td class="kind">General and family dentistry</td><td><a href="https://dental.solreception.tech">dental.solreception.tech</a></td><td><a class="tel" href="tel:+16194734427">(619) 473-4427</a></td></tr>
+            <tr><td class="who">Camila</td><td class="biz">Lumina Aesthetics</td><td class="kind">Physician-supervised med spa</td><td><a href="https://medspa.solreception.tech">medspa.solreception.tech</a></td><td><a class="tel" href="tel:+16193148483">(619) 314-8483</a></td></tr>
+            <tr><td class="who">Alexa</td><td class="biz">Pacific Spine and Injury Chiropractic</td><td class="kind">Chiropractic and injury care</td><td><a href="https://chiropractic.solreception.tech">chiropractic.solreception.tech</a></td><td><a class="tel" href="tel:+16196483308">(619) 648-3308</a></td></tr>
+            <tr><td class="who">Sofía</td><td class="biz">Vista Dermatology &amp; Skin Institute</td><td class="kind">Dermatology and clinical skincare</td><td><a href="https://dermatology.solreception.tech">dermatology.solreception.tech</a></td><td><a class="tel" href="tel:+16199230073">(619) 923-0073</a></td></tr>
+            <tr><td class="who">Delaney</td><td class="biz">Camino Family Medicine</td><td class="kind">Family medicine and primary care</td><td><a href="https://family.solreception.tech">family.solreception.tech</a></td><td><a class="tel" href="tel:+16195671450">(619) 567-1450</a></td></tr>
+            <tr><td class="who">Chloe</td><td class="biz">Costa Comfort Heating &amp; Air</td><td class="kind">Home services: HVAC</td><td><a href="https://hvac.solreception.tech">hvac.solreception.tech</a></td><td><a class="tel" href="tel:+16196782521">(619) 678-2521</a></td></tr>
+            <tr><td class="who">Marcus</td><td class="biz">BlueLine Plumbing</td><td class="kind">Home services: plumbing</td><td><a href="https://plumbing.solreception.tech">plumbing.solreception.tech</a></td><td><a class="tel" href="tel:+16193402012">(619) 340-2012</a></td></tr>
+            <tr><td class="who">Samantha</td><td class="biz">Coastline Realty Group</td><td class="kind">Residential real estate</td><td><a href="https://realestate.solreception.tech">realestate.solreception.tech</a></td><td><a class="tel" href="tel:+16199754798">(619) 975-4798</a></td></tr>
+            <tr><td class="who">Valeria</td><td class="biz">Alvarado Injury Law</td><td class="kind">Personal injury law</td><td><a href="https://law.solreception.tech">law.solreception.tech</a></td><td><a class="tel" href="tel:+16193046026">(619) 304-6026</a></td></tr>
+            <tr><td class="who">Paloma</td><td class="biz">Marea Salon SoCal</td><td class="kind">Hair salon and esthetics</td><td><a href="https://salon.solreception.tech">salon.solreception.tech</a></td><td><a class="tel" href="tel:+16197623642">(619) 762-3642</a></td></tr>
+            <tr><td class="who">Diego</td><td class="biz">Dos Robles Veterinary Hospital</td><td class="kind">Veterinary care and farm calls</td><td><a href="https://vet.solreception.tech">vet.solreception.tech</a></td><td><a class="tel" href="tel:+16193499210">(619) 349-9210</a></td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">Electricians and roofers: call the HVAC or plumbing line. Home-services calls work the same way. <a href="solutions/">See Sol by industry</a>.</p>
+      </div>
+    </section>
+
+    <section class="band ink-band" id="pricing" aria-labelledby="pricing-title">
+      <div class="band-inner">
+        <h2 id="pricing-title">Same Sol. Choose your call <em>volume</em>.</h2>
+        <p class="lede">Every plan includes the full receptionist. Plans differ only by included minutes. Prices are per location, month to month.</p>
+        <div class="plans">
+          <div class="plan">
+            <h3>Front Desk</h3><p class="fit">After-hours and overflow</p>
+            <p class="price">$299<small> /mo</small></p>
+            <dl><dt>Minutes</dt><dd>700</dd><dt>Overage</dt><dd>$0.65/min</dd></dl>
+          </div>
+          <div class="plan">
+            <h3>Front Desk Pro</h3><p class="fit">Full front-line coverage</p>
+            <p class="price">$599<small> /mo</small></p>
+            <dl><dt>Minutes</dt><dd>1,600</dd><dt>Overage</dt><dd>$0.55/min</dd></dl>
+          </div>
+          <div class="plan">
+            <h3>Practice</h3><p class="fit">Multi-op and high volume</p>
+            <p class="price">$1,199<small> /mo</small></p>
+            <dl><dt>Minutes</dt><dd>3,500</dd><dt>Overage</dt><dd>$0.45/min</dd></dl>
+          </div>
+          <div class="plan custom">
+            <h3>Multi-Location</h3><p class="fit">Groups, DSOs and franchises</p>
+            <p class="price">Custom</p>
+            <dl><dt>Scope</dt><dd>Quoted on a call</dd></dl>
           </div>
         </div>
-        <div class="phone-col">
-          <canvas id="hero-canvas"></canvas>
-          <div class="phone-wrap" id="hero-phone">
-            <img src="hero-phone.webp" alt="Sol App" class="phone-img">
+        <div class="included">
+          <div>
+            <h3>Included in every plan</h3>
+            <ul>
+              <li>24/7 answering</li>
+              <li>English and Spanish</li>
+              <li>Appointment booking</li>
+              <li>Urgent-call routing to a person</li>
+              <li>Text alerts to your team</li>
+              <li>Caller confirmation texts</li>
+              <li>Reminders and reschedules</li>
+              <li>Reactivation outreach</li>
+            </ul>
+          </div>
+          <div class="terms">
+            <p><strong>$399 one-time setup</strong> per location, on every plan.</p>
+            <p><strong>Month to month.</strong> No long-term contract.</p>
+            <p><strong>Insurance verification</strong> is available as a paid add-on.</p>
+            <p>Not sure which volume fits? Tell us how many calls you get and when you miss them.</p>
           </div>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- STATEMENT -->
-  <div class="statement-pin pin-spacer" style="height: 200vh;">
-    <section class="pinned-section">
-      <div class="section-inner">
-        <h2 class="statement-line" id="statement-text">
-          The leak is not your marketing. It is your phone after 5pm.
-        </h2>
-        <p class="subtext statement-caption" style="margin-top: 5rem; max-width: 50ch; opacity: 0;">You spend real money to make the phone ring. Then the call comes in while your front desk is with a patient, or in Spanish, and it goes to voicemail.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- PRINCIPLES -->
-  <div class="principles-pin pin-spacer" id="how-it-works" style="height: 300vh;">
-    <div class="pinned-section">
-      <div class="principles-track" id="p-track">
-        <div class="p-slide">
-          <span class="spine-index">— 01 / 03</span>
-          <span class="spine-note">Patient Lifetime Value</span>
-          <span class="p-num">01</span>
-          <div class="p-content">
-            <div class="p-copy">
-              <h3 class="p-title">Dental & Medical</h3>
-              <p class="p-desc">New-patient calls are worth too much to send to voicemail. Especially the Spanish-speaking ones. Sol books them straight into your calendar.</p>
-            </div>
-            <div class="p-asset"><img src="g-stat-62.svg" alt="Stats"></div>
+    <section class="band" id="calculator" aria-labelledby="calc-title">
+      <span id="roi" aria-hidden="true"></span>
+      <div class="band-inner calc">
+        <div>
+          <h2 id="calc-title">What could missed calls be <em>costing</em> you?</h2>
+          <p class="lede">Move the sliders to your own numbers. This is an illustration from your inputs, not a promise of what Sol will recover.</p>
+          <div class="field">
+            <label for="calls">Calls per day <output id="calls-out" for="calls">30</output></label>
+            <input type="range" id="calls" min="5" max="150" value="30">
+          </div>
+          <div class="field">
+            <label for="val">Value of one new customer <output id="val-out" for="val">$500</output></label>
+            <input type="range" id="val" min="100" max="5000" step="100" value="500">
+            <span class="hint">What one booked patient or job is worth to you, on average.</span>
           </div>
         </div>
-        <div class="p-slide">
-          <span class="spine-index">— 02 / 03</span>
-          <span class="spine-note">Speed to Lead</span>
-          <span class="p-num">02</span>
-          <div class="p-content">
-            <div class="p-copy">
-              <h3 class="p-title">Home Services & HVAC</h3>
-              <p class="p-desc">The first contractor to pick up wins the job. Sol catches emergencies at 9pm and captures details for high-value leads.</p>
-            </div>
-            <div class="p-asset"><img src="g-calculator.svg" alt="ROI"></div>
-          </div>
-        </div>
-        <div class="p-slide">
-          <span class="spine-index">— 03 / 03</span>
-          <span class="spine-note">Consultation Booking</span>
-          <span class="p-num">03</span>
-          <div class="p-content">
-            <div class="p-copy">
-              <h3 class="p-title">Real Estate & Brokers</h3>
-              <p class="p-desc">Buyers call about a listing and book with whoever answers first. Sol handles the bilingual call, qualifies the lead, and books the showing.</p>
-            </div>
-            <div class="p-asset"><img src="g-insight.svg" alt="Insight"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- DEMO -->
-  <div class="demo-pin pin-spacer" id="demo" style="height: 150vh;">
-    <section class="pinned-section">
-      <div class="section-inner">
-        <p class="eyebrow" style="text-align: center; justify-content: center;">Sample Call</p>
-        <div class="window-chrome" id="demo-win">
-          <div class="demo-overlay" id="demo-play-overlay">
-            <div class="play-btn">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            </div>
-            <div id="demo-play-label" style="position: absolute; bottom: 30px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 13px;">Play the sample call</div>
-          </div>
-          <div class="window-tabs">
-            <div class="window-dot" style="background: #ff5f57;"></div><div class="window-dot" style="background: #febc2e;"></div><div class="window-dot" style="background: #28c840;"></div>
-            <div style="flex: 1; display: flex; justify-content: center; align-items: center; gap: 10px;">
-               <div class="live-dot"></div>
-               <div style="font-size: 11px; opacity: 0.5; font-family: monospace;">SOL_V1.0.4 // BILINGUAL_LEAD</div>
-            </div>
-          </div>
-          <div class="window-body" style="position: relative;">
-            <div id="demo-transcript">
-              <div class="transcript-line" style="display: none;"><span class="t-tag">Caller</span><div class="t-text">I'm looking for a realtor who speaks Spanish...</div></div>
-              <div class="transcript-line" style="display: none;"><span class="t-tag">Sol</span><div class="t-text">Con gusto. Soy Sol, la recepcionista biling&uuml;e. ¿Busca comprar o vender su casa?</div></div>
-              <div class="transcript-line" style="display: none;"><span class="t-tag">Caller</span><div class="t-text">Comprar. / Buy.</div></div>
-              <div class="transcript-line" style="display: none;"><span class="t-tag">Sol</span><div class="t-text">Perfecto. Tengo disponibilidad el jueves a las 10am para una consulta.</div></div>
-              <div class="transcript-line" style="display: none;"><span class="t-tag">Sol</span><div class="t-text">Done. I've sent you a text with the location. ✓</div></div>
-            </div>
-            
-            <div class="typing-indicator" id="typing">Sol is speaking<span>.</span><span>.</span><span>.</span></div>
-            
-            <div class="wave-bar" id="demo-wave">
-              <div class="wave-line" style="animation-delay: 0.1s"></div>
-              <div class="wave-line" style="animation-delay: 0.3s"></div>
-              <div class="wave-line" style="animation-delay: 0.5s"></div>
-              <div class="wave-line" style="animation-delay: 0.2s"></div>
-              <div class="wave-line" style="animation-delay: 0.4s"></div>
-              <div class="wave-line" style="animation-delay: 0.6s"></div>
-            </div>
-            
-            <div class="demo-status" id="demo-status-text">Playing sample...</div>
-          </div>
-        </div>
-
-        <div class="demo-cta">
-          <p>This is a scripted example. To speak with Sol live, use the voice widget in the bottom right.</p>
+        <div class="calc-result" aria-live="polite">
+          <p class="label">Estimated revenue at risk each year</p>
+          <p class="big" id="annual">$294,840</p>
+          <p class="fine">Assumes 35% of calls go unanswered and 18% of those would have booked, over 26 business days a month. <a href="sol-missed-call-calculator.html">Use the full calculator</a> to set your own rates.</p>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- ROI -->
-  <div class="roi-pin pin-spacer" id="roi" style="height: 150vh;">
-    <section class="pinned-section">
-      <div class="section-inner">
-        <p class="eyebrow" style="text-align: center; justify-content: center;">— Revenue Leak Calculator</p>
-        <div class="window-chrome" id="roi-win">
-          <div class="window-tabs">
-            <div class="window-dot"></div><div class="window-dot"></div><div class="window-dot"></div>
-            <div style="font-size: 11px; opacity: 0.5; font-family: monospace;">ANALYSIS_ENGINE // ROI_CALC</div>
-          </div>
-          <div class="window-body">
-            <div class="calc-input-group">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;"><span class="calc-label">Calls per day</span><span class="calc-val" id="callsV">30</span></div>
-              <input type="range" id="calls" min="5" max="150" value="30">
-            </div>
-            <div class="calc-input-group">
-              <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;"><span class="calc-label">Customer Value</span><span class="calc-val" id="valV">$500</span></div>
-              <input type="range" id="val" min="100" max="5000" step="100" value="500">
-            </div>
-            <div class="calc-result-box">
-              <span class="calc-label" style="color: #fff; opacity: 0.8;">Estimated Annual Loss</span>
-              <div class="calc-result-val" id="annual">$294,840</div>
-              <p style="font-size: 12px; opacity: 0.4;">Based on 35% missed and 18% of missed calls winnable</p>
-            </div>
-            <p style="margin-top: 1.25rem; text-align: center; font-size: 14px;"><a href="sol-missed-call-calculator.html">Open the full calculator</a> to set your own missed-call and conversion rates.</p>
+    <section class="band sand-band" id="faq" aria-labelledby="faq-title">
+      <div class="band-inner faq-layout">
+        <div>
+          <h2 id="faq-title">Questions, <em>answered</em>.</h2>
+          <p class="lede">The things owners and office managers ask us most.</p>
+        </div>
+        <div class="faq-list">
+          <details><summary>What is Sol Reception?</summary><div class="answer"><p>A bilingual AI receptionist. It answers your business calls in English and Spanish, books appointments into your calendar, routes urgent calls to a person, and sends text alerts and confirmations.</p></div></details>
+          <details><summary>Does Sol replace my front desk?</summary><div class="answer"><p>No. Sol backs up your team when they're busy, at lunch, on another line or gone for the day.</p></div></details>
+          <details><summary>What happens when a call is urgent?</summary><div class="answer"><p>Sol routes it to a person and texts the right staff member, instead of putting it on the calendar.</p></div></details>
+          <details><summary>Can Sol give medical advice?</summary><div class="answer"><p>No. Sol does not diagnose, recommend treatment or answer clinical questions. Those calls go to your staff.</p></div></details>
+          <details><summary>Is Sol HIPAA compliant? Does it record calls?</summary><div class="answer"><p>Sol is HIPAA-ready, and a BAA is available for healthcare practices. It does not store audio recordings; a text transcript is kept as the record of what was said.</p></div></details>
+          <details><summary>What languages does Sol speak?</summary><div class="answer"><p>English and Spanish. Sol follows the language the caller uses and switches when they switch. Spanish is included on every plan.</p></div></details>
+          <details><summary>Does Sol work with my calendar or practice system?</summary><div class="answer"><p>Sol books into your calendar, and any system with an API can be integrated. Tell us which system you use and we'll confirm it before you commit.</p></div></details>
+          <details><summary>How long does setup take?</summary><div class="answer"><p>Sol is live 48 hours after we receive your intake form. Setup is $399 per location.</p></div></details>
+          <details><summary>Is there a contract?</summary><div class="answer"><p>No. Plans are month to month.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="band ink-band" id="ask" aria-labelledby="ask-title">
+      <div class="band-inner ask">
+        <div>
+          <h2 id="ask-title">Still have questions? Ask <em>Sol</em>.</h2>
+          <p class="lede">Our AI sales agent knows the plans, setup and how Sol works. Talk to it here, or call it.</p>
+          <a class="sales-line" href="tel:+16195771002">(619) 577-1002</a>
+        </div>
+        <div id="sol-agent-root"></div>
+      </div>
+    </section>
+
+    <section class="band close" id="contact" aria-labelledby="close-title">
+      <span id="waitlist" aria-hidden="true"></span>
+      <div class="band-inner">
+        <h2 id="close-title">Every call answered.<br>English <em>and</em> español.</h2>
+        <p class="es-line" lang="es">Cada llamada contestada. En español y English.</p>
+        <a class="book-big" href="https://lnlcrm.com/book/sol-reception">Book a demo call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a>
+
+        <div class="contact">
+          <h3>Rather write to us?</h3>
+          <p>Send a note and we'll reply by email.</p>
+          <form id="lead-form" novalidate>
+            <label for="f-name">Your name</label>
+            <input id="f-name" type="text" name="name" autocomplete="name" placeholder="Maria Lopez" required>
+            <label for="f-email">Work email</label>
+            <input id="f-email" type="email" name="email" autocomplete="email" placeholder="maria@yourclinic.com" required>
+            <label for="f-msg">How can we help?</label>
+            <textarea id="f-msg" name="message" placeholder="Number of locations, when calls get missed, the system you book in"></textarea>
+            <button type="submit">Send message</button>
+            <p class="form-error" id="form-error" role="alert" hidden>That didn't go through. Please try again, or email <a href="mailto:support@solreception.com">support@solreception.com</a>.</p>
+          </form>
+          <div class="form-success" id="form-success" hidden>
+            <h4>Message sent.</h4>
+            <p>Thank you. We'll reply to the email you gave us.</p>
           </div>
         </div>
       </div>
     </section>
-  </div>
+  </main>
 
-  <!-- DEMO LINES DIRECTORY -->
-  <section class="demos-section" id="demos">
-    <div class="section-inner">
-      <p class="eyebrow">Call a live demo</p>
-      <h2>Pick an industry. <em class="accent">Call the receptionist.</em></h2>
-      <p class="demos-lede">Every line below is answered by Sol Reception around the clock, in English and español. Each demo business is fictional. The receptionist is real.</p>
-      <table class="demos-table">
-        <thead>
-          <tr>
-            <th scope="col">Agent</th>
-            <th scope="col">Business</th>
-            <th scope="col">Industry</th>
-            <th scope="col">Demo site</th>
-            <th scope="col">Call</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="is-flagship">
-            <td class="demo-agent" data-label="Agent">Sol</td>
-            <td class="demo-biz" data-label="Business">Sol Reception</td>
-            <td class="demo-industry" data-label="Industry">Bilingual AI receptionist for clinics and home services</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://www.solreception.com" target="_blank" rel="noopener">solreception.com</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16195771002">(619) 577-1002</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Delaney</td>
-            <td class="demo-biz" data-label="Business">Camino Family Medicine</td>
-            <td class="demo-industry" data-label="Industry">Family medicine and primary care</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://family.solreception.tech" target="_blank" rel="noopener">family.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16195671450">(619) 567-1450</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Sofía</td>
-            <td class="demo-biz" data-label="Business">Vista Dermatology &amp; Skin Institute</td>
-            <td class="demo-industry" data-label="Industry">Dermatology and clinical skincare</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://dermatology.solreception.tech" target="_blank" rel="noopener">dermatology.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16199230073">(619) 923-0073</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Paloma</td>
-            <td class="demo-biz" data-label="Business">Marea Salon SoCal</td>
-            <td class="demo-industry" data-label="Industry">Hair salon and esthetics</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://salon.solreception.tech" target="_blank" rel="noopener">salon.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16197623642">(619) 762-3642</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Chloe</td>
-            <td class="demo-biz" data-label="Business">Costa Comfort Heating &amp; Air</td>
-            <td class="demo-industry" data-label="Industry">Residential HVAC</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://hvac.solreception.tech" target="_blank" rel="noopener">hvac.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16196782521">(619) 678-2521</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Marcus</td>
-            <td class="demo-biz" data-label="Business">BlueLine Plumbing</td>
-            <td class="demo-industry" data-label="Industry">Plumbing and emergency service</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://plumbing.solreception.tech" target="_blank" rel="noopener">plumbing.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16193402012">(619) 340-2012</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Samantha</td>
-            <td class="demo-biz" data-label="Business">Coastline Realty Group</td>
-            <td class="demo-industry" data-label="Industry">Residential real estate brokerage</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://realestate.solreception.tech" target="_blank" rel="noopener">realestate.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16199754798">(619) 975-4798</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Elena</td>
-            <td class="demo-biz" data-label="Business">Pacific Bay Dental</td>
-            <td class="demo-industry" data-label="Industry">General and family dentistry</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://dental.solreception.tech" target="_blank" rel="noopener">dental.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16194734427">(619) 473-4427</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Alexa</td>
-            <td class="demo-biz" data-label="Business">Pacific Spine and Injury Chiropractic</td>
-            <td class="demo-industry" data-label="Industry">Chiropractic and injury care</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://chiropractic.solreception.tech" target="_blank" rel="noopener">chiropractic.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16196483308">(619) 648-3308</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Camila</td>
-            <td class="demo-biz" data-label="Business">Lumina Aesthetics</td>
-            <td class="demo-industry" data-label="Industry">Physician-supervised medical spa</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://medspa.solreception.tech" target="_blank" rel="noopener">medspa.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16193148483">(619) 314-8483</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Diego</td>
-            <td class="demo-biz" data-label="Business">Dos Robles Veterinary Hospital</td>
-            <td class="demo-industry" data-label="Industry">Mixed-animal veterinary care and farm calls</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://vet.solreception.tech" target="_blank" rel="noopener">vet.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16193499210">(619) 349-9210</a></td>
-          </tr>
-          <tr>
-            <td class="demo-agent" data-label="Agent">Valeria</td>
-            <td class="demo-biz" data-label="Business">Alvarado Injury Law</td>
-            <td class="demo-industry" data-label="Industry">Personal injury law firm</td>
-            <td class="demo-url" data-label="Demo site"><a href="https://law.solreception.tech" target="_blank" rel="noopener">law.solreception.tech</a></td>
-            <td class="demo-phone" data-label="Call"><a href="tel:+16193046026">(619) 304-6026</a></td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="demos-note">Speak English or Spanish. The receptionist detects your language, books the appointment, and texts the business when a call needs a human.</p>
-    </div>
-  </section>
+  <a class="mobile-book" href="https://lnlcrm.com/book/sol-reception">Book a demo call</a>
 
-  <!-- CONTACT FORM -->
-  <section class="footer-section" id="contact">
-    <div class="section-inner" style="text-align: center;">
-      <h2 style="font-size: clamp(48px, 8vw, 120px);">Contact us. <br><em class="accent">In two languages.</em></h2>
-      <div class="form-box">
-        <form id="lead-form">
-          <input type="text" name="name" class="form-input" placeholder="Full Name" required>
-          <input type="email" name="email" class="form-input" placeholder="Work Email" required>
-          <textarea name="message" class="form-input" placeholder="How can we help?" rows="4" style="height: auto; min-height: 120px; padding: 18px 20px; resize: vertical; font-family: inherit; font-size: 17px; margin-bottom: 1.5rem;"></textarea>
-          <button type="submit" class="btn btn-primary" style="width: 100%; height: 64px; font-size: 18px;">Contact Us</button>
-          <p id="form-error" style="display: none; color: var(--clay); font-size: 14px; margin-top: 1.25rem;">Something went wrong. Please try again, or email us directly.</p>
-        </form>
-        <div id="form-success" style="display: none; padding: 2rem;">
-          <h3 style="color: var(--sun); font-size: 32px;">✓ Message sent.</h3>
-          <p style="font-size: 20px; opacity: 0.6; margin-top: 1rem;">Thank you for reaching out. We will get back to you shortly.</p>
-        </div>
-      </div>
-      <div class="alt-cta" style="margin-top: 2.5rem;">
-        <a href="https://lnlcrm.com/book/sol-reception" class="btn btn-ghost">Book a demo call</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- SITE FOOTER (bottom menu) -->
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <img src="SolReception-Logo-Pack 2/svg/horizontal_white.svg" alt="Sol">
-          <p class="footer-tagline">The bilingual front desk that answers every call in English and Spanish, 24/7.</p>
-        </div>
-        <nav class="footer-nav" aria-label="Footer">
-          <div class="footer-col">
-            <span class="footer-heading">Product</span>
-            <a href="features/receptionist/">Features</a>
-            <a href="solutions/">Solutions</a>
-            <a href="#demo">Live Demo</a>
-            <a href="#roi">ROI Calculator</a>
-            <a href="#demos">Demo lines</a>
-            <a href="sol-missed-call-calculator.html">Missed-call calculator</a>
-            <a href="#contact">Contact us</a>
-            <a href="https://lnlcrm.com/book/sol-reception">Book a demo call</a>
-          </div>
-          <div class="footer-col">
-            <span class="footer-heading">Company</span>
-            <a href="#">About</a>
-            <a href="#">Careers</a>
-            <a href="blog/">Blog</a>
-            <a href="#contact">Contact</a>
-          </div>
-          <div class="footer-col">
-            <span class="footer-heading">Legal</span>
-            <a href="privacy.html">Privacy Policy</a>
-            <a href="terms.html">Terms of Service</a>
-            <a href="#">Security</a>
-          </div>
-        </nav>
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path fill="#F2A93B" d="M24 14a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM22.3 2.5h3.4v5.2h-3.4zM22.3 40.3h3.4v5.2h-3.4zM2.5 22.3h5.2v3.4H2.5zM40.3 22.3h5.2v3.4h-5.2zM8.4 6l3.7 3.7-2.4 2.4L6 8.4zM38.3 35.9l3.7 3.7-2.4 2.4-3.7-3.7zM6 39.6l3.7-3.7 2.4 2.4L8.4 42zM35.9 9.7L39.6 6 42 8.4l-3.7 3.7z"/></svg>
+        <p class="line">Every call answered. English and español.</p>
+        <p class="line-es" lang="es">Cada llamada contestada. En español y English.</p>
       </div>
-      <div class="footer-bottom">
-        <span class="footer-copy">&copy; 2026 Sol Reception. All rights reserved.</span>
-        <div class="footer-social">
-          <a href="#" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C21.4 8.65 22 11 22 14.1V21h-4v-6.1c0-1.45-.03-3.32-2.02-3.32-2.02 0-2.33 1.58-2.33 3.21V21h-4V9z"/></svg>
-          </a>
-          <a href="#" aria-label="X">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.22-6.82-5.97 6.82H1.66l7.73-8.83L1.24 2.25h6.83l4.71 6.23 5.46-6.23zm-1.16 17.52h1.83L7.01 4.13H5.05l12.03 15.64z"/></svg>
-          </a>
-          <a href="#" aria-label="Instagram">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-          </a>
-        </div>
+      <div>
+        <h4>Sol</h4>
+        <ul><li><a href="#how-it-works">How it works</a></li><li><a href="#industries">Demo lines</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="sol-missed-call-calculator.html">Missed-call calculator</a></li></ul>
+      </div>
+      <div>
+        <h4>Features</h4>
+        <ul><li><a href="features/receptionist/">24/7 receptionist</a></li><li><a href="features/scheduling/">Scheduling and reminders</a></li><li><a href="features/communication/">Reactivation outreach</a></li><li><a href="features/insurance/">Insurance verification</a></li><li><a href="solutions/">By industry</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul><li><a href="https://lnlcrm.com/book/sol-reception">Book a demo call</a></li><li><a href="tel:+16195771002">Sales: (619) 577-1002</a></li><li><a href="blog/">Blog</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul>
       </div>
     </div>
+    <div class="foot-bottom"><span>&copy; 2026 Sol Reception, an LNL AI Agency product.</span><span>HIPAA-ready. BAA available.</span></div>
   </footer>
 
   <script>
-    /* 1. SOUNDWAVE */
-    (function initWave() {
-      const c = document.getElementById('hero-canvas');
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      let mx = 0.5, my = 0.5;
-      function resize() { c.width = c.offsetWidth; c.height = c.offsetHeight; }
-      resize(); window.addEventListener('resize', resize);
-      window.addEventListener('mousemove', e => { mx = e.clientX / window.innerWidth; my = e.clientY / window.innerHeight; });
-      function draw(t) {
-        requestAnimationFrame(draw);
-        const w = c.width, h = c.height;
-        ctx.clearRect(0,0,w,h);
-        const ROWS = 20, COLS = 32;
-        const pts = [];
-        for (let r=0; r<=ROWS; r++) {
-          pts[r] = [];
-          for (let col=0; col<=COLS; col++) {
-            const bx = (col/COLS)*w, by = (r/ROWS)*h;
-            const dist = Math.sqrt(Math.pow(col/COLS-mx,2) + Math.pow(r/ROWS-my,2));
-            const z = Math.sin(bx*0.014 + t*0.0007)*12 + Math.sin(dist*10 - t*0.0018)*8;
-            pts[r][col] = { x: bx + z*(mx-0.5)*8, y: by + z + z*(my-0.5)*6 };
-          }
-        }
-        ctx.strokeStyle = 'rgba(242,169,59,0.25)'; ctx.lineWidth = 1.2;
-        for (let r=0; r<=ROWS; r++) {
-          ctx.beginPath(); for (let col=0; col<=COLS; col++) { const p = pts[r][col]; col===0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); } ctx.stroke();
-        }
-        for (let col=0; col<=COLS; col++) {
-          ctx.beginPath(); for (let r=0; r<=ROWS; r++) { const p = pts[r][col]; r===0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); } ctx.stroke();
-        }
-      }
-      draw(0);
-    })();
-
-    /* 2. TILT */
-    (function initTilt() {
-      const p = document.getElementById('hero-phone');
-      if (!p) return;
-      window.addEventListener('mousemove', e => {
-        const rx = ((e.clientY/window.innerHeight)*2-1)*-15;
-        const ry = ((e.clientX/window.innerWidth)*2-1)*15;
-        p.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-      });
-    })();
-
-    /* 3. SCROLL ENGINE */
-    (function initEngine() {
-      const nav = document.getElementById('main-nav');
-      const thread = document.getElementById('scroll-thread');
-      const stmt = document.getElementById('statement-text');
-      if (stmt) stmt.innerHTML = stmt.textContent.trim().split(' ').map(w => `<span class="word">${w}</span>`).join(' ');
-      const words = document.querySelectorAll('.word');
-      const pTrack = document.getElementById('p-track');
-      const pSlides = pTrack ? Array.from(pTrack.querySelectorAll('.p-slide')) : [];
-      const pSection = pTrack ? pTrack.closest('.pinned-section') : null;
-      const demoWin = document.getElementById('demo-win');
-      const roiWin = document.getElementById('roi-win');
-      const txLines = document.querySelectorAll('.transcript-line');
-
-      const pins = [
-        { el: document.querySelector('.hero-pin'), type: 'hero' },
-        { el: document.querySelector('.statement-pin'), type: 'stmt' },
-        { el: document.querySelector('.principles-pin'), type: 'princ' },
-        { el: document.querySelector('.demo-pin'), type: 'demo' },
-        { el: document.querySelector('.roi-pin'), type: 'roi' }
-      ];
-
-      // Size the horizontal track in real pixels so slides align exactly to the
-      // visible pinned area (avoids the vw/scrollbar mismatch that left gaps).
-      let slideW = 0;
-      function layoutTrack() {
-        if (!pTrack || !pSection || !pSlides.length) return;
-        slideW = pSection.clientWidth;
-        pSlides.forEach(s => { s.style.width = slideW + 'px'; });
-        pTrack.style.width = (slideW * pSlides.length) + 'px';
-      }
-      layoutTrack();
-      window.addEventListener('resize', layoutTrack);
-
-      // Hold each card fully on screen, then ease quickly to the next → snap feel.
-      function snapStep(t) {
-        const hold = 0.32;
-        if (t <= hold) return 0;
-        if (t >= 1 - hold) return 1;
-        const u = (t - hold) / (1 - 2 * hold);
-        return u * u * (3 - 2 * u);
-      }
-
-      function tick() {
-        requestAnimationFrame(tick);
-        const sy = window.scrollY, vh = window.innerHeight;
-        nav && (sy > vh*0.8 ? nav.classList.add('is-visible') : nav.classList.remove('is-visible'));
-        const total = document.documentElement.scrollHeight - vh;
-        if (thread) thread.style.transform = `scaleY(${sy/total})`;
-
-        pins.forEach(pin => {
-          const start = pin.el.offsetTop, h = pin.el.offsetHeight, range = h - vh;
-          if (range <= 0) return;
-          const p = Math.max(0, Math.min(1, (sy - start) / range));
-
-          if (pin.type === 'hero') {
-            const c = pin.el.querySelector('.hero-copy');
-            if (c) { c.style.opacity = 1 - p*3; c.style.transform = `translateY(${p*100}px)`; }
-          }
-          if (pin.type === 'stmt') {
-            const step = 1/words.length;
-            words.forEach((w, i) => { w.style.opacity = Math.max(0.32, Math.min(1, (p - i*step)/step + 0.32)); });
-            const cap = pin.el.querySelector('.statement-caption');
-            if (cap) { cap.style.opacity = p > 0.8 ? (p-0.8)*5 : 0; cap.style.transform = `translateY(${(1-(p-0.8)*5)*20}px)`; }
-          }
-          if (pin.type === 'princ' && pTrack && pSlides.length > 1) {
-            const segs = pSlides.length - 1;      // number of transitions (3 cards → 2)
-            const seg = 1 / segs;
-            const idx = Math.min(segs - 1, Math.floor(p / seg));
-            const local = snapStep((p - idx * seg) / seg);
-            const x = (idx + local) * slideW;
-            pTrack.style.transform = `translateX(${-x}px)`;
-          }
-          if (pin.type === 'demo' && demoWin) {
-            demoWin.style.transform = `scale(${0.9 + p*0.1})`;
-          }
-          if (pin.type === 'roi' && roiWin) {
-            roiWin.style.transform = `scale(${0.9 + p*0.1})`;
-          }
-        });
-      }
-      tick();
-    })();
-
-    /* 4. DEMO PLAYBACK */
-    (function initDemoPlayback() {
-      const overlay = document.getElementById('demo-play-overlay');
-      const transcript = document.getElementById('demo-transcript');
-      const lines = transcript.querySelectorAll('.transcript-line');
-      const typing = document.getElementById('typing');
-      const wave = document.getElementById('demo-wave');
-      const status = document.getElementById('demo-status-text');
-      let playing = false;
-
-      if (!overlay) return;
-
-      overlay.onclick = async () => {
-        if (playing) return;
-        playing = true;
-        overlay.classList.add('is-playing');
-        
-        // Reset
-        lines.forEach(l => {
-          l.style.display = 'none';
-          l.classList.remove('in-view');
-        });
-
-        for (let i = 0; i < lines.length; i++) {
-          const l = lines[i];
-          const isSol = l.querySelector('.t-tag').textContent === 'Sol';
-          
-          if (isSol) {
-            typing.classList.add('is-active');
-            wave.classList.add('is-active');
-            status.classList.add('is-active');
-            await new Promise(r => setTimeout(r, 1500));
-            typing.classList.remove('is-active');
-            wave.classList.remove('is-active');
-          } else {
-            await new Promise(r => setTimeout(r, 800));
-          }
-
-          l.style.display = 'flex';
-          await new Promise(r => setTimeout(r, 50));
-          l.classList.add('in-view');
-          
-          // Scroll transcript container if it gets too long
-          transcript.scrollTop = transcript.scrollHeight;
-        }
-
-        await new Promise(r => setTimeout(r, 1000));
-        status.textContent = 'Sample complete';
-        await new Promise(r => setTimeout(r, 2000));
-        overlay.classList.remove('is-playing');
-        // Target the label, not querySelector('div'): the first div is the
-        // round play button, and writing text into it wipes the play icon.
-        const label = document.getElementById('demo-play-label');
-        if (label) label.textContent = 'Replay the sample call';
-        status.classList.remove('is-active');
-        status.textContent = 'Playing sample...';
-        playing = false;
+    (function lineKeys() {
+      var LINES = {
+        sales:        { tel: '+16195771002', digits: '(619) 577-1002', caption: 'Questions about Sol? Call our AI sales line.<span class="press-hint">Or press your line to hear Sol answer it.</span>' },
+        dental:       { n: 1,  tel: '+16194734427', digits: '(619) 473-4427', label: 'Dental' },
+        medspa:       { n: 2,  tel: '+16193148483', digits: '(619) 314-8483', label: 'Med spa' },
+        chiropractic: { n: 3,  tel: '+16196483308', digits: '(619) 648-3308', label: 'Chiropractic' },
+        dermatology:  { n: 4,  tel: '+16199230073', digits: '(619) 923-0073', label: 'Dermatology' },
+        family:       { n: 5,  tel: '+16195671450', digits: '(619) 567-1450', label: 'Family medicine' },
+        home:         { n: 6,  tel: '+16196782521', digits: '(619) 678-2521', label: 'Home services' },
+        realestate:   { n: 7,  tel: '+16199754798', digits: '(619) 975-4798', label: 'Real estate' },
+        law:          { n: 8,  tel: '+16193046026', digits: '(619) 304-6026', label: 'Law' },
+        salon:        { n: 9,  tel: '+16197623642', digits: '(619) 762-3642', label: 'Salon' },
+        vet:          { n: 10, tel: '+16193499210', digits: '(619) 349-9210', label: 'Vet' }
       };
-    })();
+      var keys = document.querySelectorAll('.key');
+      var num = document.getElementById('line-number');
+      var digits = document.getElementById('line-digits');
+      var cap = document.getElementById('line-caption');
 
-    /* 5. CALC */
-    (function initCalc() {
-      const c = document.getElementById('calls'), v = document.getElementById('val');
-      if (!c) return;
-      function update() {
-        document.getElementById('callsV').textContent = c.value;
-        document.getElementById('valV').textContent = '$' + (+v.value).toLocaleString();
-        const res = c.value * 0.35 * 0.18 * v.value * 26 * 12; // same defaults as the full calculator
-        document.getElementById('annual').textContent = '$' + Math.round(res).toLocaleString();
+      var readout = document.querySelector('.line-readout');
+      function show(id, animate) {
+        var line = LINES[id] || LINES.sales;
+        num.href = 'tel:' + line.tel;
+        digits.textContent = line.digits;
+        if (line.n) { cap.textContent = 'Line ' + line.n + ' · ' + line.label + ' · Call now, in English or Spanish.'; } else { cap.innerHTML = line.caption; }
+        keys.forEach(function (k) { k.setAttribute('aria-pressed', k.dataset.line === id ? 'true' : 'false'); });
+        if (animate) { readout.classList.remove('is-ringing'); void readout.offsetWidth; readout.classList.add('is-ringing'); }
       }
-      c.oninput = v.oninput = update;
+      keys.forEach(function (k) {
+        k.addEventListener('click', function () { show(k.getAttribute('aria-pressed') === 'true' ? 'sales' : k.dataset.line, true); });
+      });
+      var pre = new URLSearchParams(location.search).get('line');
+      if (pre && pre !== 'sales' && Object.prototype.hasOwnProperty.call(LINES, pre)) show(pre);
     })();
 
-    /* 5. FORM - primary capture goes to the LNL CRM through the same-origin
-       signing proxy (/api/sign-lead), which alerts the operator and creates
-       the contact. The original Google Form submit is kept as a best-effort
-       backup so a CRM outage never loses a lead (responses still land in the
-       linked Sheet). See FORM_SETUP.md for the Google constants. */
+    (function smallScreen() {
+      var t = document.querySelector('.menu-toggle'), nav = document.getElementById('site-nav');
+      if (t) t.addEventListener('click', function () { var o = nav.classList.toggle('is-open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+      if (nav) nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('is-open'); t.setAttribute('aria-expanded', 'false'); } });
+      var bar = document.querySelector('.mobile-book'), cta = document.querySelector('.hero-book'), close = document.querySelector('.book-big'), send = document.querySelector('#lead-form button');
+      if (bar && cta && 'IntersectionObserver' in window) {
+        var seen = { cta: true, close: false, send: false };
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen[e.target === cta ? 'cta' : e.target === send ? 'send' : 'close'] = e.isIntersecting; }); sync(); });
+        function sync() { var past = cta.getBoundingClientRect().bottom < 0; bar.classList.toggle('is-visible', past && !seen.close && !seen.send); }
+        window.addEventListener('scroll', sync, { passive: true });
+        io.observe(cta); if (close) io.observe(close); if (send) io.observe(send);
+      }
+    })();
+
+    (function initCalc() {
+      var c = document.getElementById('calls'), v = document.getElementById('val');
+      if (!c) return;
+      function fill(el) { el.style.setProperty('--fill', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+      function update() {
+        document.getElementById('calls-out').textContent = c.value;
+        document.getElementById('val-out').textContent = '$' + (+v.value).toLocaleString('en-US');
+        var res = c.value * 0.35 * 0.18 * v.value * 26 * 12;
+        document.getElementById('annual').textContent = '$' + Math.round(res).toLocaleString('en-US');
+        fill(c); fill(v);
+      }
+      c.addEventListener('input', update); v.addEventListener('input', update); update();
+    })();
+
     (function initForm() {
       const CRM_PROXY = '/api/sign-lead';
       // https://docs.google.com/forms/d/e/<FORM_ID>/formResponse
@@ -828,7 +705,8 @@
 
       f.onsubmit = async (e) => {
         e.preventDefault();
-        if (err) err.style.display = 'none';
+        if (err) err.hidden = true;
+        if (!f.reportValidity()) return;
 
         const name = f.elements.name.value.trim();
         const email = f.elements.email.value.trim();
@@ -865,17 +743,15 @@
         // resolved (the lead is in the Sheet even though the CRM missed it).
         const backupOk = await backup;
         if (crmOk || backupOk) {
-          f.style.display = 'none'; s.style.display = 'block';
+          f.hidden = true; s.hidden = false;
         } else {
-          if (err) err.style.display = 'block';
+          if (err) err.hidden = false;
           btn.disabled = false; btn.textContent = label;
         }
       };
     })();
   </script>
 
-  <div id="sol-agent-root" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
-
