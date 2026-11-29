@@ -177,8 +177,8 @@ export function AgentAudioVisualizerRadial({
 
           {/* Sol Sun Core Gradient */}
           <radialGradient id="sol-core-gradient" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF2D6" />
-            <stop offset="60%" stopColor={color} />
+            <stop offset="0%" stopColor="#F6C877" />
+            <stop offset="55%" stopColor={color} />
             <stop offset="100%" stopColor="#D98A1B" />
           </radialGradient>
         </defs>
@@ -221,15 +221,6 @@ export function AgentAudioVisualizerRadial({
           stroke={color}
           strokeWidth="2"
           style={{ transition: 'r 80ms ease-out' }}
-        />
-
-        {/* Inner Sun Center Highlight */}
-        <circle
-          cx={center}
-          cy={center}
-          r={coreRadius * 0.35 * coreScale}
-          fill="#FFF9EE"
-          opacity="0.85"
         />
       </svg>
     </div>
