@@ -48,7 +48,7 @@ header.site .brand img { height: 30px; display: block; }
 header.site .brand { flex-shrink: 0; }
 header.site .actions { display: flex; align-items: center; gap: 1.75rem; }
 header.site .actions a.link { font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: color 200ms; }
-header.site .actions a.link:hover { color: var(--clay); }
+header.site .actions a.link:hover { color: var(--clay-deep); }
 @media (max-width: 720px) { header.site .actions a.link { display: none; } }
 @media (max-width: 400px) {
   :root { --pad-x: 1rem; }
@@ -72,7 +72,7 @@ header.site .btn-clay:hover { color: var(--ink); }
 .nav-dd { position: relative; display: inline-flex; }
 .nav-dd summary { list-style: none; cursor: pointer; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); display: inline-flex; align-items: center; gap: 0.4rem; transition: color 200ms; }
 .nav-dd summary::-webkit-details-marker { display: none; }
-.nav-dd summary:hover, .nav-dd[open] summary { color: var(--clay); }
+.nav-dd summary:hover, .nav-dd[open] summary { color: var(--clay-deep); }
 .nav-dd summary::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 200ms; }
 .nav-dd[open] summary::after { transform: translateY(1px) rotate(-135deg); }
 .nav-dd .dd-menu { position: absolute; top: calc(100% + 16px); right: 0; min-width: 232px; max-width: 78vw; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem; display: flex; flex-direction: column; box-shadow: 0 12px 24px rgba(23, 19, 17, 0.08); z-index: 200; }
