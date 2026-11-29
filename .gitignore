@@ -20,6 +20,10 @@
 !solutions/
 !solutions/index.html
 !solutions/*.webp
+!pricing/
+!pricing/index.html
+!faq/
+!faq/index.html
 !hero-phone.webp
 !sol-favicon.svg
 !g-calculator.svg
