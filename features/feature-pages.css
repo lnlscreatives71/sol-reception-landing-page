@@ -49,7 +49,8 @@ header.site .brand { flex-shrink: 0; }
 header.site .actions { display: flex; align-items: center; gap: 1.75rem; }
 header.site .actions a.link { font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-decoration: none; transition: color 200ms; }
 header.site .actions a.link:hover, header.site .actions a.link[aria-current="page"] { color: var(--clay-deep); }
-@media (max-width: 720px) { header.site .actions a.link { display: none; } }
+/* With Solutions, Pricing, FAQ and Blog the row needs about 900px; below that the links move into the Features menu. */
+@media (max-width: 960px) { header.site .actions a.link { display: none; } }
 @media (max-width: 400px) {
   :root { --pad-x: 1rem; }
   header.site .brand img { height: 26px; }
@@ -75,14 +76,14 @@ header.site .btn-clay:hover { color: var(--ink); }
 .nav-dd summary:hover, .nav-dd[open] summary { color: var(--clay-deep); }
 .nav-dd summary::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 200ms; }
 .nav-dd[open] summary::after { transform: translateY(1px) rotate(-135deg); }
-.nav-dd .dd-menu { position: absolute; top: calc(100% + 16px); right: 0; min-width: 232px; max-width: 78vw; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem; display: flex; flex-direction: column; box-shadow: 0 12px 24px rgba(23, 19, 17, 0.08); z-index: 200; }
+.nav-dd .dd-menu { position: absolute; top: calc(100% + 16px); right: 0; min-width: 232px; max-width: 78vw; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem; display: flex; flex-direction: column; box-shadow: 0 12px 24px rgba(23, 19, 17, 0.08); z-index: 200; max-height: calc(100vh - 108px); max-height: calc(100dvh - 108px); overflow-y: auto; overscroll-behavior: contain; }
 .nav-dd .dd-menu a { padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 15px; font-weight: 400; color: var(--ink); text-decoration: none; transition: background 150ms, color 150ms; white-space: nowrap; }
 .nav-dd .dd-menu a:hover { background: var(--sand); color: var(--ink); }
 .nav-dd .dd-menu a[aria-current="page"] { color: var(--clay-deep); font-weight: 600; }
 .nav-dd .dd-menu a.dd-sep { margin-top: 0.4rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
 .nav-dd .dd-only { display: none; }
+@media (max-width: 960px) { .nav-dd .dd-only { display: block; } }
 @media (max-width: 720px) {
-  .nav-dd .dd-only { display: block; }
   /* Pin the menu within the viewport instead of anchoring to the summary,
      which sits mid-header and pushed the menu off the left edge. */
   .nav-dd .dd-menu { position: fixed; top: 92px; left: var(--pad-x); right: var(--pad-x); min-width: 0; max-width: none; }
