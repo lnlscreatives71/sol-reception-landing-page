@@ -428,6 +428,7 @@
     </section>
 
     <section class="band" id="industries" aria-labelledby="industries-title">
+      <span id="demo" aria-hidden="true"></span><span id="demo-lines" aria-hidden="true"></span>
       <div class="band-inner">
         <h2 id="industries-title">Call a demo line. Hear your business <em>answered</em>.</h2>
         <p class="lede">Each line is a fictional business with a real Sol receptionist on the phone. Call the one closest to yours and talk to it the way your callers would, in English or Spanish.</p>
@@ -503,6 +504,7 @@
     </section>
 
     <section class="band" id="calculator" aria-labelledby="calc-title">
+      <span id="roi" aria-hidden="true"></span>
       <div class="band-inner calc">
         <div>
           <h2 id="calc-title">What could missed calls be <em>costing</em> you?</h2>
@@ -557,6 +559,7 @@
     </section>
 
     <section class="band close" id="contact" aria-labelledby="close-title">
+      <span id="waitlist" aria-hidden="true"></span>
       <div class="band-inner">
         <h2 id="close-title">Every call answered.<br>English <em>and</em> español.</h2>
         <p class="es-line" lang="es">Cada llamada contestada. En español y English.</p>
@@ -642,7 +645,7 @@
         k.addEventListener('click', function () { show(k.getAttribute('aria-pressed') === 'true' ? 'sales' : k.dataset.line, true); });
       });
       var pre = new URLSearchParams(location.search).get('line');
-      if (pre && LINES[pre]) show(pre);
+      if (pre && pre !== 'sales' && Object.prototype.hasOwnProperty.call(LINES, pre)) show(pre);
     })();
 
     (function smallScreen() {
