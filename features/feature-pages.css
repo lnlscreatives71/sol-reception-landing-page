@@ -202,9 +202,9 @@ footer.site .foot-links { margin-top: 0.6rem; }
 #sol-agent-root button:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
 /* On phones the full 280px sun covered the hero buttons; shrink the sun and the pill there. */
 @media (max-width: 720px) {
-  #sol-agent-root { bottom: 10px !important; right: 10px !important; }
+  #sol-agent-root { bottom: 6px !important; right: 8px !important; }
   #sol-agent-root .sol-agent-container > div { gap: 0.25rem; }
   #sol-agent-root [title="Click to talk to Sol"] > div,
-  #sol-agent-root [title="Click to talk to Sol"] svg { width: 96px !important; height: 96px !important; display: block; overflow: visible; }
-  #sol-agent-root button { height: 38px; padding: 0 14px; font-size: 14px; }
+  #sol-agent-root [title="Click to talk to Sol"] svg { width: 156px !important; height: 156px !important; display: block; overflow: visible; }
+  #sol-agent-root button { height: 32px; padding: 0 12px; font-size: 13px; }
 }
