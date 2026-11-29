@@ -41,7 +41,7 @@ header.site .actions a.link { font-size: 14px; font-weight: 500; color: var(--fg
 header.site .actions a.link:hover { color: var(--cream); }
 @media (max-width: 720px) { header.site .actions a.link { display: none; } }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; transition: all 200ms var(--ease); border: 1px solid transparent; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; transition: all 200ms var(--ease); border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
 .btn-sm { height: 40px; padding: 0 20px; font-size: 14px; border-radius: 6px; }
 .btn-clay { background: var(--clay); color: #fff; }
 .btn-clay:hover { filter: brightness(1.08); }
