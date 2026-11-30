@@ -24,6 +24,12 @@
 !pricing/index.html
 !faq/
 !faq/index.html
+!industries/
+!industries/index.html
+!industries/*/
+!industries/*/index.html
+!scripts/
+!scripts/build_industries.py
 !hero-phone.webp
 !sol-favicon.svg
 !g-calculator.svg
