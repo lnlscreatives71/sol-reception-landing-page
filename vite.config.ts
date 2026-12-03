@@ -103,8 +103,45 @@ function getHtmlEntries(dir: string, baseDir = dir): Record<string, string> {
   return entries;
 }
 
+const SITE_ORIGIN = 'https://www.solreception.com';
+
+// Writes sitemap.xml and robots.txt into dist on every build, so new pages
+// are listed without anyone editing a file by hand.
+function sitemapAndRobots(): PluginOption {
+  return {
+    name: 'sitemap-and-robots',
+    apply: 'build',
+    generateBundle() {
+      const root = __dirname;
+      const skip = (rel: string) =>
+        rel.split('/').some((seg) => seg.startsWith('.') || seg.startsWith('_')) ||
+        rel.startsWith('docs/') ||
+        rel.startsWith('SolReception-Logo-Pack');
+      const urls = new Set<string>();
+      for (const file of Object.values(getHtmlEntries(root))) {
+        const rel = path.relative(root, file).replace(/\\/g, '/');
+        if (skip(rel)) continue;
+        const html = fs.readFileSync(file, 'utf8');
+        if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html)) continue;
+        const canonical = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1];
+        const loc = canonical ?? `${SITE_ORIGIN}/${rel.replace(/(^|\/)index\.html$/, '$1')}`;
+        if (loc.startsWith(SITE_ORIGIN)) urls.add(loc);
+      }
+      const sorted = [...urls].sort();
+      const sitemap =
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        sorted.map((u) => `  <url><loc>${u}</loc></url>`).join('\n') +
+        '\n</urlset>\n';
+      const robots = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), localTokenApi()],
+  plugins: [react(), localTokenApi(), sitemapAndRobots()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
