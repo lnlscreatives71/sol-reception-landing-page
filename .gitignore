@@ -17,9 +17,6 @@
 !features/nav.js
 !features/*/index.html
 !features/*/*.webp
-!solutions/
-!solutions/index.html
-!solutions/*.webp
 !pricing/
 !pricing/index.html
 !faq/
