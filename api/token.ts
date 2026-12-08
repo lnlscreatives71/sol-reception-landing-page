@@ -9,6 +9,9 @@ const ORIGIN_ALLOWLIST = [
   /^https:\/\/www\.solreception\.com$/,
   /^https:\/\/([a-z0-9-]+\.)?solreception\.tech$/,
   /^https:\/\/[a-z0-9-]*sol-reception[a-z0-9-]*\.vercel\.app$/,
+  // Client sites with a live Sol widget.
+  // Studio Borja (Tijuana): add his own domain here when he has one.
+  /^https:\/\/studio-borja\.vercel\.app$/,
   /^http:\/\/localhost(:\d+)?$/,
 ];
 
