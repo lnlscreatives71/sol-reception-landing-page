@@ -268,7 +268,7 @@ def footer(up: str) -> str:
     return f'''  <a class="call-sol-bar" href="tel:+16195771002" aria-label="Call Sol, our AI sales line, at (619) 577-1002"><span class="cs-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span>Call Sol<small>Questions? Ask our AI</small></span></a>
   <footer class="site">
     <p>&copy; 2026 Sol Reception (LNL AI Agency)</p>
-    <p class="foot-links"><a href="{up}index.html">Home</a> &middot; <a href="{up}industries/">Industries</a> &middot; <a href="{up}pricing/">Pricing</a> &middot; <a href="{up}faq/">FAQ</a> &middot; <a href="{up}blog/">Blog</a> &middot; <a href="{up}privacy.html">Privacy Policy</a> &middot; <a href="{up}terms.html">Terms of Service</a></p>
+    <p class="foot-links"><a href="{up}index.html">Home</a> &middot; <a href="{up}industries/">Industries</a> &middot; <a href="{up}pricing/">Pricing</a> &middot; <a href="{up}faq/">FAQ</a> &middot; <a href="{up}blog/">Blog</a> &middot; <a href="{up}sol-missed-call-calculator.html">Missed-call calculator</a> &middot; <a href="{up}privacy.html">Privacy Policy</a> &middot; <a href="{up}terms.html">Terms of Service</a></p>
   </footer>
 
   <script type="module" src="{up}features/nav.js"></script>
