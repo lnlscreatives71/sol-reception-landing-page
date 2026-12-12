@@ -372,6 +372,8 @@
   <link rel="stylesheet" href="call-sol.css">
 </head>
 <body>
+  <div class="offer-banner" data-offer hidden><strong>December offer:</strong> the $399 setup fee is waived when you sign up by December 31, 2026.<a href="https://lnlcrm.com/book/sol-reception">Book a demo call</a></div>
+
   <header class="site-header">
     <a class="brand" href="/" aria-label="Sol Reception home">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#F2A93B" d="M24 14a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM22.3 2.5h3.4v5.2h-3.4zM22.3 40.3h3.4v5.2h-3.4zM2.5 22.3h5.2v3.4H2.5zM40.3 22.3h5.2v3.4h-5.2zM8.4 6l3.7 3.7-2.4 2.4L6 8.4zM38.3 35.9l3.7 3.7-2.4 2.4-3.7-3.7zM6 39.6l3.7-3.7 2.4 2.4L8.4 42zM35.9 9.7L39.6 6 42 8.4l-3.7 3.7z"/></svg>
@@ -538,7 +540,7 @@
             </ul>
           </div>
           <div class="terms">
-            <p><strong>$399 one-time setup</strong> per location, on every plan.</p>
+            <p><strong>$399 one-time setup</strong> per location, on every plan. <span class="offer-note" data-offer hidden>Waived if you sign up by December 31, 2026.</span></p>
             <p><strong>Month to month.</strong> No long-term contract.</p>
             <p><strong>Insurance verification</strong> is a paid add-on: automated eligibility checks before each visit and claim status tracking.</p>
             <p>Not sure which volume fits? Tell us how many calls you get and when you miss them.</p>
@@ -585,7 +587,7 @@
           <details><summary>Is Sol HIPAA compliant? Does it record calls?</summary><div class="answer"><p>Sol is HIPAA-ready, and a BAA is available for healthcare practices. It does not store audio recordings; a text transcript is kept as the record of what was said.</p></div></details>
           <details><summary>What languages does Sol speak?</summary><div class="answer"><p>English and Spanish. Sol follows the language the caller uses and switches when they switch. Spanish is included on every plan.</p></div></details>
           <details><summary>Does Sol work with my calendar or practice system?</summary><div class="answer"><p>Sol books into your calendar, and any system with an API can be integrated. Tell us which system you use and we'll confirm it before you commit.</p></div></details>
-          <details><summary>How long does setup take?</summary><div class="answer"><p>Sol is live 48 hours after we receive your intake form. Setup is $399 per location.</p></div></details>
+          <details><summary>How long does setup take?</summary><div class="answer"><p>Sol is live 48 hours after we receive your intake form. Setup is $399 per location. <span class="offer-note" data-offer hidden>Waived if you sign up by December 31, 2026.</span></p></div></details>
           <details><summary>Is there a contract?</summary><div class="answer"><p>No. Plans are month to month.</p></div></details>
         </div>
       </div>
@@ -798,5 +800,6 @@
   </script>
 
   <script type="module" src="/src/main.tsx"></script>
+  <script type="module" src="offer.js"></script>
 </body>
 </html>

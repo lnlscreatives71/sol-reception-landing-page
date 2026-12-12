@@ -30,3 +30,10 @@
 /* With the Calculator link the full nav needs the room: number shows from 1281px up. */
 @media (min-width: 721px) and (max-width: 1280px) { header.site .call-sol .cs-text { display: none; } }
 @media (min-width: 961px) and (max-width: 1180px) { header.site { gap: 1.5rem; } header.site .actions { gap: 1.1rem; } }
+/* December setup-fee offer (shown only before the deadline by offer.js). */
+.offer-banner { background: #171311; color: #FBF6EE; text-align: center; padding: 10px 16px; font-family: "Inter", -apple-system, sans-serif; font-size: 14px; line-height: 1.45; }
+.offer-banner strong { color: #F2A93B; font-weight: 600; }
+.offer-banner a { color: #FBF6EE; text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; white-space: nowrap; }
+.offer-banner[hidden], .offer-note[hidden] { display: none; }
+.offer-note { font-weight: 600; color: #a94a2c; }
+.ink-band .offer-note { color: #F2A93B; }
