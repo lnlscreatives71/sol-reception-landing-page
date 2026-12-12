@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="../call-sol.css">
 </head>
 <body>
+  <div class="offer-banner" data-offer hidden><strong>December offer:</strong> the $399 setup fee is waived when you sign up by December 31, 2026.<a href="https://lnlcrm.com/book/sol-reception">Book a demo call</a></div>
+
 
   <header class="site">
     <a class="brand" href="../index.html" aria-label="Sol Reception home"><img src="../SolReception-Logo-Pack 2/svg/horizontal_oncream_tight.svg" alt="Sol Reception"></a>
@@ -83,7 +85,7 @@
             <dl><dt>Scope</dt><dd>Quoted on a call</dd></dl>
           </div>
         </div>
-        <p class="plans-note">Per location, per month. A one-time $399 setup fee applies to every plan.</p>
+        <p class="plans-note">Per location, per month. A one-time $399 setup fee applies to every plan. <span class="offer-note" data-offer hidden>Waived if you sign up by December 31, 2026.</span></p>
       </div>
     </section>
 
@@ -106,7 +108,7 @@
         </div>
         <div class="terms">
           <h3>The terms, plainly</h3>
-          <p><strong>$399 one-time setup</strong> per location, on every plan.</p>
+          <p><strong>$399 one-time setup</strong> per location, on every plan. <span class="offer-note" data-offer hidden>Waived if you sign up by December 31, 2026.</span></p>
           <p><strong>Live in 48 hours</strong> after we receive your intake form.</p>
           <p><strong>Month to month.</strong> No long-term contract.</p>
           <p><strong>Spanish is included.</strong> No bilingual tier, no second line.</p>
@@ -155,7 +157,7 @@
         </div>
         <div class="faq-list">
           <details><summary>What happens if I go over my minutes?</summary><div class="answer"><p>Extra minutes are billed at your plan's overage rate: $0.65 a minute on Front Desk, $0.55 on Front Desk Pro and $0.45 on Practice.</p></div></details>
-          <details><summary>Is there a setup fee?</summary><div class="answer"><p>Yes. Setup is $399 per location, one time, on every plan. Sol is live 48 hours after we receive your intake form.</p></div></details>
+          <details><summary>Is there a setup fee?</summary><div class="answer"><p>Yes. Setup is $399 per location, one time, on every plan. <span class="offer-note" data-offer hidden>Waived if you sign up by December 31, 2026.</span> Sol is live 48 hours after we receive your intake form.</p></div></details>
           <details><summary>Is there a contract?</summary><div class="answer"><p>No. Plans are month to month.</p></div></details>
           <details><summary>Does Spanish cost extra?</summary><div class="answer"><p>No. English and Spanish are included on every plan, on the same line.</p></div></details>
           <details><summary>I have more than one location. How does pricing work?</summary><div class="answer"><p>Plans are priced per location. Groups, DSOs and franchises get a Multi-Location plan scoped on a call.</p></div></details>
@@ -187,5 +189,6 @@
   <div id="sol-agent-root" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;"></div>
   <script type="module" src="/src/main.tsx"></script>
 
+  <script type="module" src="../offer.js"></script>
 </body>
 </html>
