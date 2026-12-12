@@ -1,0 +1,29 @@
+/* "Call Sol" header link and sticky mobile call button, shared by subpages and blog. */
+.call-sol { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; line-height: 1.1; white-space: nowrap; }
+.call-sol .cs-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; background: #F2A93B; color: #171311; }
+.call-sol .cs-icon svg { width: 17px; height: 17px; }
+.call-sol .cs-text { display: flex; flex-direction: column; gap: 3px; }
+.call-sol .cs-label { font-family: "Inter", -apple-system, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
+.call-sol .cs-num { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 18px; font-variant-numeric: lining-nums tabular-nums; }
+.call-sol:hover .cs-num { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: #F2A93B; }
+.call-sol:hover .cs-icon { background: #E3962A; }
+.call-sol-bar { display: none; }
+@media (max-width: 1100px) { .call-sol .cs-label { display: none; } }
+@media (max-width: 720px) {
+  .call-sol .cs-text { display: none; }
+  .call-sol .cs-icon { width: 40px; height: 40px; }
+  .call-sol-bar { display: inline-flex; align-items: center; gap: 10px; position: fixed; left: 12px; bottom: 12px; z-index: 90; max-width: calc(100% - 190px); height: 52px; padding: 0 20px 0 8px; border-radius: 999px; background: #F2A93B; color: #171311; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 17px; line-height: 1.1; text-decoration: none; box-shadow: 0 8px 20px rgba(23, 19, 17, 0.22); }
+  .call-sol-bar .cs-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; background: #171311; color: #F2A93B; }
+  .call-sol-bar .cs-icon svg { width: 18px; height: 18px; }
+  .call-sol-bar small { display: block; font-family: "Inter", -apple-system, sans-serif; font-weight: 600; font-size: 11px; letter-spacing: 0.04em; opacity: 0.75; }
+}
+/* Subpages show the sticky "Call Sol" pill from first paint on phones, so the header icon steps aside there. */
+@media (max-width: 720px) { header.site .actions { gap: 1rem; } }
+@media (max-width: 480px) { header.site .call-sol { display: none; } }
+/* Keep the floating "Talk to Sol" widget compact on phones so it clears the call pill (blog pages had no rule for this). */
+@media (max-width: 720px) {
+  #sol-agent-root { bottom: 6px !important; right: 8px !important; }
+  #sol-agent-root .sol-agent-container, #sol-agent-root .sol-agent-container > div { display: flex; flex-direction: column; align-items: center; }
+  #sol-agent-root [title="Click to talk to Sol"] > div,
+  #sol-agent-root [title="Click to talk to Sol"] svg { width: 156px !important; height: 156px !important; display: block; overflow: visible; }
+}

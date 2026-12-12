@@ -256,13 +256,15 @@ def nav(up: str, current: str) -> str:
       <a class="link" href="{up}pricing/">Pricing</a>
       <a class="link" href="{up}faq/">FAQ</a>
       <a class="link" href="{up}blog/">Blog</a>
+      <a class="call-sol" href="tel:+16195771002" aria-label="Call Sol at (619) 577-1002 and hear it answer live"><span class="cs-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span class="cs-text"><span class="cs-label">Hear Sol answer live</span><span class="cs-num">(619) 577-1002</span></span></a>
       <a class="btn btn-sm btn-clay" href="{BOOK}">Book a demo call</a>
     </div>
   </header>'''
 
 
 def footer(up: str) -> str:
-    return f'''  <footer class="site">
+    return f'''  <a class="call-sol-bar" href="tel:+16195771002" aria-label="Call Sol at (619) 577-1002 and hear it answer live"><span class="cs-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span>Call Sol<small>Hear it answer live</small></span></a>
+  <footer class="site">
     <p>&copy; 2026 Sol Reception (LNL AI Agency)</p>
     <p class="foot-links"><a href="{up}index.html">Home</a> &middot; <a href="{up}industries/">Industries</a> &middot; <a href="{up}pricing/">Pricing</a> &middot; <a href="{up}faq/">FAQ</a> &middot; <a href="{up}blog/">Blog</a> &middot; <a href="{up}privacy.html">Privacy Policy</a> &middot; <a href="{up}terms.html">Terms of Service</a></p>
   </footer>
@@ -296,6 +298,7 @@ def head(up: str, title: str, desc: str, path: str) -> str:
   <meta property="og:url" content="https://www.solreception.com/{path}">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="{up}features/feature-pages.css">
+  <link rel="stylesheet" href="{up}call-sol.css">
 </head>
 <body>
 

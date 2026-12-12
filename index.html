@@ -52,6 +52,14 @@
     .site-nav a:hover { color: var(--clay); }
     .header-book { margin-left: auto; font-family: var(--display); font-weight: 600; font-size: calc(19 * var(--u)); color: var(--clay-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: calc(9 * var(--u)); transition: color 200ms var(--ease); }
     .header-book:hover { color: var(--ink); }
+    .site-header .call-sol { margin-left: auto; margin-right: calc(40 * var(--u)); color: var(--ink); }
+    .site-header .call-sol + .header-book { margin-left: 0; }
+    .site-header .site-nav { margin-left: calc(140 * var(--u)); gap: calc(44 * var(--u)); }
+    .site-nav a, .header-book { white-space: nowrap; }
+    .mobile-book a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; height: 54px; border-radius: 999px; font-family: var(--display); font-weight: 600; font-size: 18px; text-decoration: none; }
+    .mobile-book .mb-call { background: var(--ink); color: var(--cream); }
+    .mobile-book .mb-call svg { width: 18px; height: 18px; color: var(--sun); }
+    .mobile-book .mb-book { background: var(--sun); color: var(--ink); }
 
     /* ---------- First viewport ---------- */
     .hero { position: relative; height: calc(652 * var(--u)); }
@@ -256,6 +264,11 @@
       .header-book { font-size: 16px; text-underline-offset: 6px; }
       .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); cursor: pointer; }
       .menu-toggle svg { width: 20px; height: 20px; }
+      .site-header { padding: 0 16px; gap: 10px; }
+      .hb-long { display: none; }
+      .site-header .header-book { margin-left: auto; }
+      .site-header .call-sol { order: 1; margin: 0; }
+      .site-header .menu-toggle { order: 2; margin-left: 0; }
 
       .hero { height: auto; display: flex; flex-direction: column; padding: 18px 20px 40px; }
       .hero-top { display: contents; }
@@ -310,7 +323,8 @@
       .foot-inner { grid-template-columns: 1fr 1fr; }
       .foot-brand { grid-column: 1 / -1; }
 
-      .mobile-book { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; background: var(--sun); color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 19px; text-decoration: none; box-shadow: 0 8px 20px rgba(23, 19, 17, 0.22); transform: translateY(150%); visibility: hidden; }
+      .mobile-book { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; align-items: center; justify-content: center; gap: 8px; height: 54px; border-radius: 999px; background: transparent; font-family: var(--display); font-weight: 600; font-size: 19px; text-decoration: none;  transform: translateY(150%); visibility: hidden; }
+      .mobile-book a { box-shadow: 0 8px 20px rgba(23, 19, 17, 0.22); }
       .mobile-book.is-visible { transform: none; visibility: visible; transition: transform 300ms var(--ease); }
       .site-footer { padding-bottom: 96px; }
       .ink-band .plan:nth-child(even), .ink-band .plan:nth-child(n+3), .ink-band .plan + .plan { border-color: rgba(251, 246, 238, 0.16); }
@@ -338,6 +352,7 @@
     .lines-table .who::before { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 6px; margin-top: -3px; border-radius: 99px; background: linear-gradient(180deg, #c2a777, #8f7a5c); box-shadow: 0 0 0 1.5px #2a2420; transition: background 220ms var(--ease), box-shadow 220ms var(--ease); }
     .lines-table tr:hover .who::before, .lines-table tr:focus-within .who::before { background: linear-gradient(180deg, #fff3c4, #f2b85a); box-shadow: 0 0 0 1.5px #2a2420, 0 0 8px rgba(242, 169, 59, 0.7); }
   </style>
+  <link rel="stylesheet" href="call-sol.css">
 </head>
 <body>
   <header class="site-header">
@@ -352,7 +367,8 @@
       <a href="#faq">FAQ</a>
       <a href="blog/">Blog</a>
     </nav>
-    <a class="header-book" href="https://lnlcrm.com/book/sol-reception">Book a demo call</a>
+    <a class="call-sol" href="tel:+16195771002" aria-label="Call Sol at (619) 577-1002 and hear it answer live"><span class="cs-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span class="cs-text"><span class="cs-label">Hear Sol answer live</span><span class="cs-num">(619) 577-1002</span></span></a>
+    <a class="header-book" href="https://lnlcrm.com/book/sol-reception">Book a demo<span class="hb-long"> call</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
@@ -369,7 +385,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
             <span class="digits" id="line-digits">(619) 577-1002</span>
           </a>
-          <p class="line-caption" id="line-caption">Questions about Sol? Call our AI sales line.<span class="press-hint">Or press your line to hear Sol answer it.</span></p>
+          <p class="line-caption" id="line-caption">Call Sol now and hear it answer live.<span class="press-hint">Or press your business to hear its demo line.</span></p>
         </div>
       </div>
 
@@ -588,7 +604,7 @@
     </section>
   </main>
 
-  <a class="mobile-book" href="https://lnlcrm.com/book/sol-reception">Book a demo call</a>
+  <div class="mobile-book"><a class="mb-call" href="tel:+16195771002" aria-label="Call Sol at (619) 577-1002 and hear it answer live"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call Sol</a><a class="mb-book" href="https://lnlcrm.com/book/sol-reception">Book a demo</a></div>
 
   <footer class="site-footer">
     <div class="foot-inner">
@@ -616,7 +632,7 @@
   <script>
     (function lineKeys() {
       var LINES = {
-        sales:        { tel: '+16195771002', digits: '(619) 577-1002', caption: 'Questions about Sol? Call our AI sales line.<span class="press-hint">Or press your line to hear Sol answer it.</span>' },
+        sales:        { tel: '+16195771002', digits: '(619) 577-1002', caption: 'Call Sol now and hear it answer live.<span class="press-hint">Or press your business to hear its demo line.</span>' },
         dental:       { n: 1,  tel: '+16194734427', digits: '(619) 473-4427', label: 'Dental' },
         medspa:       { n: 2,  tel: '+16193148483', digits: '(619) 314-8483', label: 'Med spa' },
         chiropractic: { n: 3,  tel: '+16196483308', digits: '(619) 648-3308', label: 'Chiropractic' },
