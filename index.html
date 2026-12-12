@@ -54,8 +54,20 @@
     .header-book:hover { color: var(--ink); }
     .site-header .call-sol { margin-left: auto; margin-right: calc(40 * var(--u)); color: var(--ink); }
     .site-header .call-sol + .header-book { margin-left: 0; }
-    .site-header .site-nav { margin-left: calc(140 * var(--u)); gap: calc(44 * var(--u)); }
+    @media (min-width: 900px) { .site-header .site-nav { margin-left: calc(96 * var(--u)); margin-right: 28px; gap: calc(40 * var(--u)); } }
+    @media (max-width: 1599px) { .site-header .call-sol .cs-label { display: none; } }
+    @media (min-width: 900px) and (max-width: 1360px) { .site-header .call-sol .cs-text { display: none; } .site-header .call-sol { margin-right: 20px; } }
     .site-nav a, .header-book { white-space: nowrap; }
+    .site-nav { align-items: center; }
+    .nav-dd { position: relative; }
+    .nav-dd summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: var(--body); font-weight: 600; font-size: calc(14.5 * var(--u)); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); white-space: nowrap; transition: color 200ms var(--ease); }
+    .nav-dd summary::-webkit-details-marker { display: none; }
+    .nav-dd summary::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 200ms; }
+    .nav-dd[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+    .nav-dd summary:hover, .nav-dd[open] summary { color: var(--clay); }
+    .nav-dd .dd-menu { position: absolute; top: calc(100% + 16px); left: -12px; min-width: 260px; display: flex; flex-direction: column; padding: 6px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 24px rgba(23, 19, 17, 0.08); z-index: 30; }
+    .site-nav .nav-dd .dd-menu a { padding: 10px 12px; border-radius: 8px; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+    .site-nav .nav-dd .dd-menu a:hover { background: var(--sand); color: var(--ink); }
     .mobile-book a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; height: 54px; border-radius: 999px; font-family: var(--display); font-weight: 600; font-size: 18px; text-decoration: none; }
     .mobile-book .mb-call { background: var(--ink); color: var(--cream); }
     .mobile-book .mb-call svg { width: 18px; height: 18px; color: var(--sun); }
@@ -261,6 +273,11 @@
       .site-nav.is-open { display: flex; }
       .site-nav a { padding: 14px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
       .site-nav a:last-child { border-bottom: 0; }
+      .site-nav { align-items: stretch; }
+      .nav-dd { border-bottom: 1px solid var(--line); }
+      .nav-dd summary { padding: 14px 0; font-size: 14px; }
+      .nav-dd .dd-menu { position: static; min-width: 0; padding: 0 0 10px 12px; border: 0; box-shadow: none; background: none; }
+      .site-nav .nav-dd .dd-menu a { border-bottom: 0; padding: 10px 0; }
       .header-book { font-size: 16px; text-underline-offset: 6px; }
       .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); cursor: pointer; }
       .menu-toggle svg { width: 20px; height: 20px; }
@@ -361,8 +378,17 @@
       <span>sol</span>
     </a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
+      <details class="nav-dd">
+        <summary>Features</summary>
+        <div class="dd-menu">
+          <a href="features/receptionist/">24/7 receptionist</a>
+          <a href="features/scheduling/">Scheduling &amp; reminders</a>
+          <a href="features/communication/">Communication &amp; reactivation</a>
+          <a href="features/insurance/">Insurance verification (add-on)</a>
+        </div>
+      </details>
       <a href="#how-it-works">How it works</a>
-      <a href="#industries">Industries</a>
+      <a href="industries/">Industries</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
       <a href="blog/">Blog</a>
@@ -629,6 +655,7 @@
     <div class="foot-bottom"><span>&copy; 2026 Sol Reception, an LNL AI Agency product.</span><span>HIPAA-ready. BAA available.</span></div>
   </footer>
 
+  <script type="module" src="features/nav.js"></script>
   <script>
     (function lineKeys() {
       var LINES = {
