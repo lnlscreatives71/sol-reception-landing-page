@@ -14,7 +14,7 @@ const ORIGIN_ALLOWLIST = [
   /^https:\/\/studio-borja\.vercel\.app$/,
   // LNL AI Agency's own site: "Talk to our AI" reaches the lnl_agency_sales persona.
   /^https:\/\/(www\.)?lnlaiagency\.com$/,
-  /^https:\/\/lnl-ai-agency[a-z0-9-]*\.vercel\.app$/,
+  /^https:\/\/cyberpunk-ai-agency[a-z0-9-]*\.vercel\.app$/, // its Vercel project is "cyberpunk-ai-agency"
   /^http:\/\/localhost(:\d+)?$/,
 ];
 
