@@ -27,3 +27,6 @@
   #sol-agent-root [title="Click to talk to Sol"] > div,
   #sol-agent-root [title="Click to talk to Sol"] svg { width: 156px !important; height: 156px !important; display: block; overflow: visible; }
 }
+/* With the Calculator link the full nav needs the room: number shows from 1281px up. */
+@media (min-width: 721px) and (max-width: 1280px) { header.site .call-sol .cs-text { display: none; } }
+@media (min-width: 961px) and (max-width: 1180px) { header.site { gap: 1.5rem; } header.site .actions { gap: 1.1rem; } }
