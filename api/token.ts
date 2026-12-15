@@ -13,6 +13,9 @@ const ORIGIN_ALLOWLIST = [
   // Client sites with a live Sol widget.
   // Studio Borja (Tijuana): add his own domain here when he has one.
   /^https:\/\/studio-borja\.vercel\.app$/,
+  // LNL AI Agency's own site: "Talk to our AI" reaches the lnl_agency_sales persona.
+  /^https:\/\/(www\.)?lnlaiagency\.com$/,
+  /^https:\/\/cyberpunk-ai-agency[a-z0-9-]*\.vercel\.app$/, // its Vercel project is "cyberpunk-ai-agency"
   /^http:\/\/localhost(:\d+)?$/,
 ];
 
