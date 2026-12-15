@@ -2,6 +2,7 @@
 // Accepts POST requests from TokenSource.endpoint('/api/token').
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { randomBytes } from "node:crypto";
 import { AccessToken, RoomConfiguration } from "livekit-server-sdk";
 
 const ORIGIN_ALLOWLIST = [
@@ -25,13 +26,25 @@ function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Vary", "Origin");
 }
 
+// Only the persona choice comes from the browser. Room name, identity, metadata
+// and room config are always set here, so a visitor can never pick (or join)
+// another caller's room or redirect the agent dispatch.
 interface TokenRequestBody {
-  room_name?: string;
-  participant_identity?: string;
   participant_name?: string;
-  participant_metadata?: string;
-  participant_attributes?: Record<string, string>;
-  room_config?: Record<string, unknown>;
+  participant_attributes?: Record<string, unknown>;
+}
+
+// Caller attributes the agent reads. Anything else a client sends is dropped.
+const ALLOWED_ATTRIBUTES = ["vertical"] as const;
+
+function cleanAttributes(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const key of ALLOWED_ATTRIBUTES) {
+    const v = (raw as Record<string, unknown>)[key];
+    if (typeof v === "string" && /^[a-z0-9_-]{1,40}$/i.test(v.trim())) out[key] = v.trim();
+  }
+  return out;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -60,16 +73,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(503).json({ error: "LiveKit is not configured", missing });
   }
 
-  const body: TokenRequestBody = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-  const stamp = Date.now();
-  const roomName = body.room_name || `sol-reception-${stamp}`;
-  const identity = body.participant_identity || `web-${stamp}`;
+  let body: TokenRequestBody = {};
+  try {
+    body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON body" });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
+  // Unguessable, server-chosen room and identity for every call.
+  const id = randomBytes(12).toString("hex");
+  const roomName = `sol-reception-${id}`;
+  const identity = `web-${id}`;
+  const displayName =
+    typeof body.participant_name === "string" && body.participant_name.trim()
+      ? body.participant_name.trim().slice(0, 60)
+      : "Web visitor";
 
   const at = new AccessToken(apiKey, apiSecret, {
     identity,
-    name: body.participant_name || "Web visitor",
-    metadata: body.participant_metadata || "",
-    attributes: body.participant_attributes || {},
+    name: displayName,
+    attributes: cleanAttributes(body.participant_attributes),
     ttl: "15m",
   });
   at.addGrant({
@@ -78,21 +101,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     canPublish: true,
     canSubscribe: true,
   });
-
-  if (body.room_config) {
-    at.roomConfig = RoomConfiguration.fromJson({
-      emptyTimeout: 60,
-      departureTimeout: 30,
-      ...(body.room_config as any),
-    });
-  } else {
-    // Default dispatch to sol-reception agent if room_config wasn't passed explicitly
-    at.roomConfig = RoomConfiguration.fromJson({
-      agents: [{ agent_name: "sol-reception" }],
-      emptyTimeout: 60,
-      departureTimeout: 30,
-    });
-  }
+  at.roomConfig = RoomConfiguration.fromJson({
+    agents: [{ agent_name: "sol-reception" }],
+    emptyTimeout: 60,
+    departureTimeout: 30,
+  });
 
   const participantToken = await at.toJwt();
 
