@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { RoomAudioRenderer, StartAudio, LiveKitRoom, useVoiceAssistant, useAgentExpression } from '@livekit/components-react';
 import { AgentAudioVisualizerRadial } from '@/components/agents-ui/agent-audio-visualizer-radial';
+import { trackWebCallStarted } from '@/track';
 
 export const MOOD_COLORS: Record<string, string> = {
   empathetic: '#F6C877', // Soft sun tint for reassurance
@@ -120,6 +121,10 @@ function LiveSession({ onEnd }: { onEnd: () => void }) {
 
 export default function DemoWrapper() {
   const [active, setActive] = useState(false);
+  const start = () => {
+    setActive(true);
+    trackWebCallStarted();
+  };
 
   return (
     <div className="sol-agent-container flex flex-col items-center justify-center p-4">
@@ -129,7 +134,7 @@ export default function DemoWrapper() {
         <div className="flex flex-col items-center gap-4 text-center">
           <div
             className="cursor-pointer transition-transform hover:scale-105"
-            onClick={() => setActive(true)}
+            onClick={start}
             title="Click to talk to Sol"
           >
             <AgentAudioVisualizerRadial
@@ -139,7 +144,7 @@ export default function DemoWrapper() {
             />
           </div>
           <button
-            onClick={() => setActive(true)}
+            onClick={start}
             className="inline-flex items-center gap-2 bg-[#F2A93B] text-[#171311] font-semibold text-base px-6 py-3 rounded-full hover:bg-[#E3962A] transition-all shadow-lg shadow-[#F2A93B]/20 hover:shadow-[#F2A93B]/40 transform hover:-translate-y-0.5"
           >
             Talk to Sol now
