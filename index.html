@@ -791,6 +791,7 @@
         const backupOk = await backup;
         if (crmOk || backupOk) {
           f.hidden = true; s.hidden = false;
+          window.dispatchEvent(new CustomEvent('sol:lead-submitted'));
         } else {
           if (err) err.hidden = false;
           btn.disabled = false; btn.textContent = label;
